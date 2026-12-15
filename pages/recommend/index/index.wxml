@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="card ph">
+    <view class="ph-title">今日推荐</view>
+    <view class="ph-line">按天气与场合给一套搭配。占位页，归 R3。</view>
+    <view class="ph-line">待建：</view>
+    <view class="ph-line">· 今日推荐页</view>
+    <view class="ph-line">· 推荐统计页</view>
+  </view>
+</view>

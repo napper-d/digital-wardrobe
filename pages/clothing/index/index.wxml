@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="card ph">
+    <view class="ph-title">衣橱</view>
+    <view class="ph-line">衣物列表、分类与件数统计。占位页，归 R1。</view>
+    <view class="ph-line">待建：</view>
+    <view class="ph-line">· 衣橱页（列表 + 分类筛选 + 件数）</view>
+    <view class="ph-line">· 衣物详情页</view>
+    <view class="ph-line">· 衣物录入 / 编辑页</view>
+  </view>
+</view>

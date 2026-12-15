@@ -73,6 +73,11 @@ page {
   font-size: 52rpx;
   flex: none;
 }
+/* 占位页：域负责人动手前先占住 tab，别删 */
+.ph { padding: 40rpx 8rpx; }
+.ph-title { font-size: 34rpx; font-weight: 700; }
+.ph-line { font-size: 24rpx; color: #7C877F; margin-top: 14rpx; line-height: 1.7; }
+
 .t-a { background: linear-gradient(150deg, #F3EBDD, #E7D6B9); }
 .t-b { background: linear-gradient(150deg, #F0F2F5, #DDE2EA); }
 .t-c { background: linear-gradient(150deg, #E9F0EA, #CFE0D3); }

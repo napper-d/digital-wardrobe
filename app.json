@@ -1,13 +1,40 @@
 {
   "pages": [
-    "pages/user/home/home"
+    "pages/user/home/home",
+    "pages/clothing/index/index",
+    "pages/recommend/index/index",
+    "pages/user/profile/profile"
   ],
   "window": {
     "navigationBarBackgroundColor": "#F5F7F5",
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "旅途印济",
+    "navigationBarTitleText": "数字衣橱",
     "backgroundColor": "#F5F7F5",
     "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A948D",
+    "selectedColor": "#1E8E63",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/user/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/clothing/index/index",
+        "text": "衣橱"
+      },
+      {
+        "pagePath": "pages/recommend/index/index",
+        "text": "推荐"
+      },
+      {
+        "pagePath": "pages/user/profile/profile",
+        "text": "我的"
+      }
+    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

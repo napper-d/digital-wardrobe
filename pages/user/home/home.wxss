@@ -15,13 +15,6 @@
 .actions .btn { flex: 1; height: 80rpx; font-size: 28rpx; }
 .actions .btn:first-child { margin-right: 20rpx; }
 
-.stats { display: flex; margin-top: 24rpx; }
-.stat { flex: 1; background: #FFFFFF; border-radius: 28rpx; padding: 22rpx 24rpx; margin-right: 20rpx; }
-.stat:last-child { margin-right: 0; }
-.stat .num { font-size: 38rpx; font-weight: 700; }
-.stat .unit { font-size: 22rpx; color: #7C877F; margin-left: 6rpx; }
-.stat .cap { display: block; font-size: 22rpx; color: #8A948D; margin-top: 6rpx; }
-
 .quick { display: flex; margin-top: 24rpx; }
 .quick-item {
   flex: 1; background: #FFFFFF; border-radius: 28rpx; padding: 26rpx 24rpx;
@@ -31,10 +24,3 @@
 
 .recent { display: flex; }
 .recent .thumb { width: 144rpx; height: 144rpx; border-radius: 26rpx; margin-right: 16rpx; }
-
-.tabbar {
-  display: flex; background: #FFFFFF; border-top: 2rpx solid #E6EAE6;
-  margin: 40rpx -32rpx -48rpx; padding: 16rpx 0 28rpx;
-}
-.tab { flex: 1; text-align: center; font-size: 22rpx; color: #8A948D; }
-.tab.on { color: #1E8E63; font-weight: 600; }

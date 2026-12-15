@@ -1,0 +1,8 @@
+<view class="container">
+  <view class="card ph">
+    <view class="ph-title">我的</view>
+    <view class="ph-line">个人信息与偏好设置。占位页，归 R4。</view>
+    <view class="ph-line">待建：</view>
+    <view class="ph-line">· 个人信息与偏好设置页</view>
+  </view>
+</view>
