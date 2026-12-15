@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="greet">
+    <view class="grow">
+      <view class="hello">早上好，小林</view>
+      <view class="small muted">今天想穿得轻松一点，还是正式一点？</view>
+    </view>
+    <view class="weather">☀️ 18° 多云</view>
+  </view>
+
+  <view class="section">
+    <text class="title">今日搭配</text>
+    <text class="more">杭州 · 通勤 ›</text>
+  </view>
+
+  <view class="card">
+    <view class="item" wx:for="{{outfit}}" wx:key="name">
+      <view class="thumb {{item.tone}}">{{item.icon}}</view>
+      <view class="grow">
+        <view class="name">{{item.name}}</view>
+        <view class="meta">{{item.meta}}</view>
+      </view>
+      <text class="tiny muted">已选</text>
+    </view>
+    <view class="actions">
+      <view class="btn btn-ghost" bindtap="onTap">换一套</view>
+      <view class="btn btn-primary" bindtap="onTap">采用这套</view>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view class="stat"><text class="num">32</text><text class="unit">件</text><text class="cap">衣橱总数</text></view>
+    <view class="stat"><text class="num">6</text><text class="unit">件</text><text class="cap">本月新增</text></view>
+    <view class="stat"><text class="num">2</text><text class="unit">件</text><text class="cap">待整理</text></view>
+  </view>
+
+  <view class="quick">
+    <view class="quick-item" bindtap="onTap">📷 录入衣物</view>
+    <view class="quick-item" bindtap="onTap">🧍 模拟试穿</view>
+  </view>
+
+  <view class="section">
+    <text class="title">最近试穿</text>
+    <text class="more">全部 ›</text>
+  </view>
+  <view class="recent">
+    <view class="thumb {{item}}" wx:for="{{recent}}" wx:key="*this"></view>
+  </view>
+
+  <view class="tabbar">
+    <view class="tab {{index === active ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="*this">{{item}}</view>
+  </view>
+</view>

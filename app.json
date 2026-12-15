@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/user/home/home"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F5F7F5",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "旅途印济",
+    "backgroundColor": "#F5F7F5",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

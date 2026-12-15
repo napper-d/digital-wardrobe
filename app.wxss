@@ -1,0 +1,79 @@
+page {
+  background: #F5F7F5;
+  color: #17211C;
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { padding: 24rpx 32rpx 48rpx; box-sizing: border-box; }
+
+.card {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 28rpx;
+  box-shadow: 0 2rpx 10rpx rgba(23, 33, 28, 0.04);
+}
+
+.row { display: flex; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: #7C877F; }
+.tiny { font-size: 22rpx; }
+.small { font-size: 24rpx; }
+.title { font-size: 30rpx; font-weight: 600; }
+
+.section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 32rpx 4rpx 16rpx;
+}
+.section .more { font-size: 24rpx; color: #7C877F; }
+
+.btn {
+  height: 88rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.btn-primary { background: #1E8E63; color: #FFFFFF; }
+.btn-ghost { background: #FFFFFF; color: #17211C; border: 2rpx solid #E6EAE6; }
+
+.chip {
+  height: 60rpx;
+  padding: 0 26rpx;
+  margin-right: 16rpx;
+  border-radius: 30rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #E6EAE6;
+  font-size: 24rpx;
+  color: #5E6A62;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.chip.on {
+  background: #E7F4EE;
+  border-color: #BFE0D0;
+  color: #176B4C;
+  font-weight: 600;
+}
+.chips { display: flex; overflow: hidden; }
+
+.thumb {
+  width: 124rpx;
+  height: 124rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  flex: none;
+}
+.t-a { background: linear-gradient(150deg, #F3EBDD, #E7D6B9); }
+.t-b { background: linear-gradient(150deg, #F0F2F5, #DDE2EA); }
+.t-c { background: linear-gradient(150deg, #E9F0EA, #CFE0D3); }
+.t-d { background: linear-gradient(150deg, #F4E9E7, #E5D2CE); }
