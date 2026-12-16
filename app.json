@@ -3,7 +3,9 @@
     "pages/user/home/home",
     "pages/clothing/index/index",
     "pages/recommend/index/index",
-    "pages/user/profile/profile"
+    "pages/user/profile/profile",
+    "pages/clothing/detail/detail",
+    "pages/clothing/edit/edit"
   ],
   "window": {
     "navigationBarBackgroundColor": "#F5F7F5",

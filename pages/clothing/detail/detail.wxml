@@ -1,0 +1,36 @@
+<view class="container">
+  <view class="photo {{detail.tone}}">{{detail.icon}}</view>
+
+  <view class="card rows">
+    <view class="row-line" wx:for="{{detail.rows}}" wx:key="label">
+      <text class="label">{{item.label}}</text>
+      <text class="value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view class="card warn">
+    <text class="warn-title">该衣物在最近一次推荐中</text>
+    <text class="tiny muted">删除后本次推荐结果会失效。</text>
+  </view>
+
+  <view class="actions">
+    <view class="btn btn-ghost" bindtap="onTap">编辑</view>
+    <view class="btn btn-danger" bindtap="onDelete">删除</view>
+  </view>
+
+  <view class="undo" wx:if="{{showUndo}}">
+    <text class="undo-text">已移入待删除，10 秒内可撤销</text>
+    <text class="undo-btn" bindtap="onTap">撤销</text>
+  </view>
+
+  <view class="mask" wx:if="{{showConfirm}}">
+    <view class="dialog">
+      <view class="dialog-title">删除这件衣物？</view>
+      <view class="dialog-text">删除后 10 秒内可撤销。该衣物在最近一次推荐中，删除后本次推荐结果会失效。</view>
+      <view class="dialog-actions">
+        <view class="dialog-btn" bindtap="onCancel">取消</view>
+        <view class="dialog-btn danger" bindtap="onCancel">删除</view>
+      </view>
+    </view>
+  </view>
+</view>

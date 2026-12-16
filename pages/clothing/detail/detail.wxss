@@ -1,0 +1,54 @@
+.photo {
+  height: 520rpx; border-radius: 32rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 160rpx; margin-bottom: 24rpx;
+}
+
+.rows { padding: 8rpx 28rpx; }
+.row-line {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24rpx 0; border-bottom: 2rpx solid #F0F3F0;
+}
+.row-line:last-child { border-bottom: none; }
+.label { font-size: 26rpx; color: #8A948D; }
+.value { font-size: 26rpx; font-weight: 500; }
+
+.warn { margin-top: 24rpx; background: #FDF6EC; border: 2rpx solid #F5E2C8; }
+.warn-title { display: block; font-size: 26rpx; color: #8A5B18; margin-bottom: 6rpx; }
+
+.actions { display: flex; margin-top: 32rpx; }
+.actions .btn { flex: 1; }
+.actions .btn:first-child { margin-right: 20rpx; }
+.btn-danger { background: #FFFFFF; color: #B4402F; border: 2rpx solid #EED3CE; }
+
+.undo {
+  position: fixed; left: 32rpx; right: 32rpx; bottom: 40rpx;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #17211C; color: #FFFFFF;
+  border-radius: 24rpx; padding: 24rpx 28rpx;
+}
+.undo-text { font-size: 24rpx; }
+.undo-btn { font-size: 24rpx; color: #9BE3C0; font-weight: 600; }
+
+.mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(23, 33, 28, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 64rpx;
+}
+.dialog {
+  width: 100%; background: #FFFFFF; border-radius: 32rpx;
+  padding: 40rpx 36rpx 0;
+}
+.dialog-title { font-size: 32rpx; font-weight: 700; text-align: center; }
+.dialog-text { font-size: 24rpx; color: #7C877F; line-height: 1.7; margin-top: 16rpx; }
+.dialog-actions {
+  display: flex; margin-top: 32rpx;
+  border-top: 2rpx solid #F0F3F0;
+}
+.dialog-btn {
+  flex: 1; height: 96rpx; font-size: 30rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.dialog-btn + .dialog-btn { border-left: 2rpx solid #F0F3F0; }
+.dialog-btn.danger { color: #B4402F; font-weight: 600; }

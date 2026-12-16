@@ -1,0 +1,40 @@
+.photo {
+  height: 420rpx; border-radius: 32rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 24rpx;
+}
+.photo-icon { font-size: 140rpx; }
+.photo-tip { font-size: 22rpx; color: #7C877F; margin-top: 16rpx; }
+
+.suggest { margin-bottom: 24rpx; }
+.sug-list { display: flex; flex-wrap: wrap; margin-top: 16rpx; }
+.sug {
+  display: flex; align-items: center;
+  background: #E7F4EE; border-radius: 20rpx;
+  padding: 12rpx 20rpx; margin: 0 16rpx 16rpx 0;
+}
+.sug-label { font-size: 20rpx; color: #176B4C; }
+.sug-value { font-size: 24rpx; font-weight: 600; color: #176B4C; margin: 0 10rpx; }
+.sug-conf { font-size: 20rpx; color: #4E8A70; }
+.sug-fail {
+  margin-top: 16rpx; padding: 20rpx;
+  background: #FDF6EC; border: 2rpx solid #F5E2C8; border-radius: 16rpx;
+}
+.sug-fail-text { font-size: 22rpx; color: #8A5B18; line-height: 1.6; }
+
+.form { padding: 8rpx 28rpx; }
+.row-line {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 26rpx 0; border-bottom: 2rpx solid #F0F3F0;
+}
+.row-line:last-child { border-bottom: none; }
+.label { font-size: 26rpx; color: #5E6A62; }
+.star { color: #B4402F; margin-right: 6rpx; }
+.value { font-size: 26rpx; font-weight: 500; }
+.placeholder { font-size: 26rpx; color: #B6BEB8; }
+.seasons { display: flex; }
+.seasons .chip { height: 52rpx; padding: 0 20rpx; margin-right: 10rpx; }
+
+.save { margin-top: 32rpx; }
+.save.off { background: #D7DED9; color: #FFFFFF; }
+.tip { text-align: center; margin-top: 16rpx; }

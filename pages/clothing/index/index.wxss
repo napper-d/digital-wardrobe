@@ -1,0 +1,59 @@
+.stat-card { padding: 24rpx 28rpx; }
+.big { font-size: 48rpx; font-weight: 700; }
+.unit { font-size: 22rpx; color: #7C877F; margin-left: 6rpx; }
+.cats { display: flex; }
+.cat { text-align: center; margin-left: 24rpx; }
+.cat-num { display: block; font-size: 26rpx; font-weight: 600; }
+.cat-name { display: block; font-size: 20rpx; color: #8A948D; margin-top: 4rpx; }
+
+.filter { display: flex; align-items: center; margin-top: 20rpx; }
+.filter-label { font-size: 22rpx; color: #8A948D; width: 60rpx; flex: none; }
+.filter .chips { flex: 1; white-space: nowrap; }
+.filter .chip { display: inline-flex; margin-right: 12rpx; }
+
+.list { margin-top: 20rpx; }
+.item { display: flex; align-items: center; margin-bottom: 16rpx; padding: 20rpx; }
+.item.picked { border: 2rpx solid #BFE0D0; background: #F7FBF9; }
+.item .thumb { margin: 0 20rpx 0 16rpx; }
+.item .name { font-size: 28rpx; font-weight: 500; }
+.item .meta { font-size: 22rpx; color: #7C877F; margin-top: 4rpx; }
+.arrow { font-size: 32rpx; color: #C4CCC6; }
+
+.check {
+  width: 40rpx; height: 40rpx; border-radius: 20rpx; flex: none;
+  border: 2rpx solid #D5DCD7; color: #FFFFFF; font-size: 24rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.check.on { background: #1E8E63; border-color: #1E8E63; }
+
+.batch {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center;
+  background: #FFFFFF; border-top: 2rpx solid #E6EAE6;
+  padding: 20rpx 32rpx 36rpx;
+}
+.batch-text { flex: 1; font-size: 26rpx; color: #5E6A62; }
+.batch-btn { width: 160rpx; height: 72rpx; font-size: 26rpx; margin-left: 16rpx; }
+
+.mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(23, 33, 28, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 64rpx;
+}
+.dialog {
+  width: 100%; background: #FFFFFF; border-radius: 32rpx;
+  padding: 40rpx 36rpx 0;
+}
+.dialog-title { font-size: 32rpx; font-weight: 700; text-align: center; }
+.dialog-text { font-size: 24rpx; color: #7C877F; line-height: 1.7; margin-top: 16rpx; }
+.dialog-actions {
+  display: flex; margin-top: 32rpx;
+  border-top: 2rpx solid #F0F3F0;
+}
+.dialog-btn {
+  flex: 1; height: 96rpx; font-size: 30rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.dialog-btn + .dialog-btn { border-left: 2rpx solid #F0F3F0; }
+.dialog-btn.danger { color: #B4402F; font-weight: 600; }
