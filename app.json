@@ -5,7 +5,8 @@
     "pages/recommend/index/index",
     "pages/user/profile/profile",
     "pages/clothing/detail/detail",
-    "pages/clothing/edit/edit"
+    "pages/clothing/edit/edit",
+    "pages/recommend/stats/stats"
   ],
   "window": {
     "navigationBarBackgroundColor": "#F5F7F5",

@@ -1,9 +1,127 @@
-<view class="container">
-  <view class="card ph">
-    <view class="ph-title">今日推荐</view>
-    <view class="ph-line">按天气与场合给一套搭配。占位页，归 R3。</view>
-    <view class="ph-line">待建：</view>
-    <view class="ph-line">· 今日推荐页</view>
-    <view class="ph-line">· 推荐统计页</view>
+<view class="container r3">
+  <view class="card weather row" bindtap="openWeather" aria-role="button" hover-class="r-pressed" aria-label="切换城市或设置天气">
+    <image class="weather-img" wx:if="{{!weatherMissing && !noCity}}" src="../assets/{{w.icon}}.png" aria-hidden="true"/>
+    <view class="grow">
+      <view class="row city">{{w.city||'选择城市'}}<image class="r-icon drop" src="../assets/down.png"/></view>
+      <view class="small sub">{{date}}</view>
+    </view>
+    <view class="weather-info r-link" wx:if="{{noCity}}">手动选择城市</view>
+    <view class="weather-info" wx:elif="{{weatherMissing}}"><view>天气获取失败</view><view class="tiny r-link">重试或手动设置</view></view>
+    <view class="weather-info" wx:else>
+      <view class="conditions"><text class="sky">{{w.sky}}</text><text class="small">最低 </text><text class="degrees">{{w.temp}}°</text></view>
+      <view class="tiny sub">{{w.manual ? '用户手动设置' : '模拟天气'}} · {{w.stamp}}</view>
+    </view>
+  </view>
+  <view class="row scenes">
+    <text class="small scene-label">场合</text>
+    <view wx:for="{{scenes}}" wx:key="*this" class="hit r-option" aria-role="button" aria-pressed="{{item===scene}}" bindtap="sceneTap" data-scene="{{item}}" hover-class="r-pressed">
+      <view class="chip {{scene===item?'on':''}}">{{item}}</view>
+    </view>
+  </view>
+  <view class="section r-section">
+    <text class="title">今日搭配</text>
+    <view class="hit r-link" aria-role="button" bindtap="stats" hover-class="r-pressed">
+      <image class="r-icon" src="../assets/chart.png"/>推荐统计<image class="r-icon r-chevron" src="../assets/right.png"/>
+    </view>
+  </view>
+  <view wx:if="{{undo}}" class="r-notice row">
+    <text class="grow">{{undo.text}}</text>
+    <view class="hit r-link" aria-role="button" data-id="{{undo.id}}" bindtap="revoke">撤销</view>
+  </view>
+  <view class="card outfit" wx:if="{{active}}">
+    <view class="row piece" wx:for="{{items}}" wx:key="id" aria-role="button" hover-class="r-pressed" data-id="{{item.id}}" bindtap="openItem" aria-label="更换或排除{{item.name}}">
+      <view class="thumb {{item.tone}}"><image class="r-cloth" src="../assets/{{item.icon}}.png" mode="aspectFit"/></view>
+      <view class="grow">
+        <view class="r-name">{{item.name}}</view>
+        <view class="tiny sub">{{item.type}} · {{item.season}}</view>
+      </view>
+      <view class="row change"><image src="../assets/switch.png" class="r-icon"/>更换</view>
+    </view>
+    <view class="r-tip" wx:if="{{!error}}">
+      <image src="../assets/idea.png" class="r-icon"/><view class="grow">{{reason}}</view>
+    </view>
+    <view class="r-tip r-warning" wx:else>{{error}} 保留原条件下的搭配。</view>
+    <view class="row r-actions">
+      <view class="btn btn-ghost" aria-role="button" bindtap="next" hover-class="r-pressed">
+        <image src="../assets/refresh.png" class="r-icon"/>换一套
+      </view>
+      <view class="btn btn-primary" aria-role="button" aria-disabled="{{adopted}}" bindtap="adopt" hover-class="r-pressed">
+        <image wx:if="{{adopted}}" src="../assets/check.png" class="r-icon"/>{{adopted?'已采用':'采用这套'}}
+      </view>
+    </view>
+  </view>
+  <view class="card r-empty" wx:else>
+    <image class="r-state-icon" src="../assets/idea.png"/>
+    <view class="title">暂时没有可用搭配</view>
+    <view class="small r-dim">{{error}}</view>
+    <view class="btn btn-primary" bindtap="retry" aria-role="button">{{noCity?'选择城市':empty?'录入衣物':weatherMissing?'设置天气':'重新推荐'}}</view>
+  </view>
+  <view class="row foot">
+    <view wx:if="{{active}}" bindtap="reject" aria-role="button" class="hit" hover-class="r-pressed"><image src="../assets/dislike.png" class="r-icon"/>不喜欢这套</view>
+    <view class="r-divider" wx:if="{{active}}"></view>
+    <view bindtap="manage" class="hit" aria-role="button" hover-class="r-pressed"><image src="../assets/history.png" class="r-icon"/>反馈管理{{rules.length?' ('+rules.length+')':''}}</view>
+  </view>
+  <view class="r-mask" wx:if="{{sheet && !dialog}}" bindtap="close" catchtouchmove="noop">
+    <view class="r-sheet" catchtap="noop">
+      <view class="row r-head">
+        <text class="grow">{{sheet==='weather'?'城市与天气':sheet==='manage'?'反馈管理':'更换单件'}}</text>
+        <view class="hit r-x" aria-role="button" aria-label="关闭" bindtap="close"><image src="../assets/close.png" class="r-icon"/></view>
+      </view>
+      <scroll-view scroll-y class="r-scroll {{sheet==='manage'&&rules.length>5?'r-long':''}}">
+        <block wx:if="{{sheet==='weather'}}">
+          <picker mode="selector" range="{{cities}}" value="{{form.cityIndex}}" bindchange="cityChange">
+            <view class="row r-field"><text class="grow">城市</text>{{form.city}}<image src="../assets/down.png" class="r-icon"/></view>
+          </picker>
+          <view class="r-pair row">
+            <view class="hit {{!form.manual?'chosen':''}}" bindtap="refreshWeather" aria-role="button">模拟天气</view>
+            <view class="hit {{form.manual?'chosen':''}}" bindtap="manual" aria-role="button">手动设置</view>
+          </view>
+          <block wx:if="{{form.manual}}">
+            <view class="row r-field"><text class="grow">今日最低气温</text><input class="temp" value="{{form.value}}" bindinput="tempInput" placeholder="请输入" aria-label="今日最低气温" maxlength="9"/>℃</view>
+            <view class="r-field-label">天气现象</view>
+            <view class="row sky-options">
+              <view wx:for="{{skies}}" wx:key="*this" class="hit r-option" aria-role="button" data-sky="{{item}}" bindtap="setSky"><view class="chip {{form.sky===item?'on':''}}">{{item}}</view></view>
+            </view>
+            <view class="small r-dim">仅用于本次推荐，历史记录保留当时的天气。</view>
+          </block>
+          <view class="row r-field" wx:else>
+            <text class="grow" wx:if="{{weatherMissing}}">暂无天气数据</text>
+            <text class="grow" wx:else>{{form.sky}} · 最低 {{form.temp}} ℃</text>
+            <view class="hit r-link" aria-role="button" bindtap="refreshWeather">刷新天气</view>
+          </view>
+          <view class="r-warning r-tip" wx:if="{{weatherError}}">{{weatherError}}</view>
+          <view class="btn btn-primary r-submit" aria-role="button" bindtap="applyWeather">确认并推荐</view>
+        </block>
+        <block wx:elif="{{sheet==='replace'}}">
+          <view class="small r-dim">替换「{{selected.name}}」，保留其余单件。</view>
+          <view class="row piece alternative" wx:for="{{choices}}" wx:key="id" aria-role="button" data-id="{{item.id}}" bindtap="choose" hover-class="r-pressed">
+            <view class="thumb {{item.tone}}"><image src="../assets/{{item.icon}}.png" class="r-cloth"/></view>
+            <view class="grow"><view class="r-name">{{item.name}}</view><view class="tiny sub">{{item.type}} · {{item.season}}</view></view>
+            <text class="r-link">换上</text>
+          </view>
+          <block wx:if="{{!choices.length}}">
+            <view class="r-tip">没有其他合适的{{selected.type}}，可关闭弹层保留原搭配。</view>
+            <view class="row r-actions">
+              <view class="btn btn-ghost" aria-role="button" bindtap="addClothing">录入衣物</view>
+              <view class="btn btn-primary" aria-role="button" bindtap="next">换一套</view>
+            </view>
+          </block>
+          <view class="btn btn-ghost r-submit r-danger" aria-role="button" bindtap="exclude">不再推荐这件</view>
+        </block>
+        <block wx:else>
+          <view class="small r-dim">{{rules.length?'撤销后恢复候选资格，不会自动替换当前搭配。':'还没有拒绝的搭配或排除的衣物。'}}</view>
+          <view wx:for="{{rules}}" wx:key="id" class="row rule">
+            <view class="grow"><view class="r-name">{{item.item?'单件排除':'整套拒绝'}}</view><view class="small sub">{{item.name}}</view></view>
+            <view class="hit r-link" aria-role="button" bindtap="revoke" data-id="{{item.id}}">撤销</view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+  <view class="r-mask r-center" wx:if="{{dialog}}" catchtouchmove="noop">
+    <view class="card r-dialog" aria-role="dialog">
+      <view class="title">{{dialog.title}}</view><view class="r-dim small">{{dialog.text}}</view>
+      <view class="row"><view class="hit" aria-role="button" bindtap="cancel">取消</view><view class="hit r-danger" aria-role="button" bindtap="confirm">{{dialog.action}}</view></view>
+    </view>
   </view>
 </view>

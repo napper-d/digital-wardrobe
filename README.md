@@ -28,11 +28,11 @@ mock/                          原型阶段假数据，实现阶段替换为接�
 |---|---|---|---|
 | 首页 | `pages/user/home/home` | R4 | 有内容，待收敛 |
 | 衣橱 | `pages/clothing/index/index` | R1 | 原型完成：统计、三组筛选、列表、多选与批量删除弹窗 |
-| 推荐 | `pages/recommend/index/index` | R3 | 占位 |
+| 推荐 | `pages/recommend/index/index` | R3 | 原型完成：天气与场合、单件替换、换一套、采用和反馈管理 |
 | 我的 | `pages/user/profile/profile` | R4 | 占位 |
 | — | `pages/clothing/detail/detail` | R1 | 原型完成：详情、推荐引用提示、删除确认弹窗、撤销条 |
 | — | `pages/clothing/edit/edit` | R1 | 原型完成：照片、识别建议、四项必填、保存校验 |
-| — | 推荐统计 | R3 | 未建 |
+| — | `pages/recommend/stats/stats` | R3 | 原型完成：日期与条件筛选、指标、每日趋势、场合分布和明细 |
 | — | 模拟试穿、人体档案、我的搭配、搭配编辑、试穿历史 | R2 | 未建 |
 
 占位页里的 `ph-*` 样式在 `app.wxss`，动手时直接把卡片换成自己的内容，别删页面。

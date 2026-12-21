@@ -82,3 +82,84 @@ page {
 .t-b { background: linear-gradient(150deg, #F0F2F5, #DDE2EA); }
 .t-c { background: linear-gradient(150deg, #E9F0EA, #CFE0D3); }
 .t-d { background: linear-gradient(150deg, #F4E9E7, #E5D2CE); }
+
+/* R3 搭配推荐与统计。共用页面已有的卡片、标签、缩略图和按钮。 */
+.r3 { color: #17211C; padding-bottom: 32rpx; }
+.r3 .hit { display:flex; align-items:center; justify-content:center; min-height: 88rpx; min-width: 88rpx; box-sizing:border-box; }
+.r3 .r-icon { width: 34rpx; height: 34rpx; flex:none; margin-right:10rpx; }
+.r3 .r-link { color: #176B4C; font-weight:500; font-size:26rpx; }
+.r3 .r-chevron { width:26rpx; height:26rpx; margin:0 0 0 6rpx; }
+.r3 .r-pressed { opacity:.64; }
+.r3 .r-name { font-size:28rpx; font-weight:500; }
+.r3 .sub { margin-top:6rpx; color:#5E6A62; }
+.r3 .r-dim { color:#5E6A62; line-height:1.65; }
+.r3 .r-option { flex:1; min-width:0; }
+.r3 .r-option + .r-option { margin-left:14rpx; }
+.r3 .r-option .chip { padding:0; margin:0; justify-content:center; width:100%; }
+.r3 .r-option .on { font-weight:600; }
+.r3 .r-actions { margin-top:24rpx; }
+.r3 .r-actions .btn { flex:1; height:84rpx; font-size:28rpx; box-sizing:border-box; }
+.r3 .r-actions .btn + .btn { margin-left:20rpx; }
+.r3 .r-cloth { width:82%; height:82%; }
+.r3 .r-tip { padding:18rpx 20rpx; border-radius:20rpx; background:#F0F8F4; color:#285E48; font-size:24rpx; line-height:1.55; display:flex; margin-top:16rpx; }
+.r3 .r-tip .r-icon { margin-top:2rpx; }
+.r3 .r-warning { color:#864522; background:#FBF3E6; }
+.r3 .r-danger { color:#B4402F; }
+.r3 .r-notice { margin-bottom:16rpx; padding:0 20rpx; border-radius:20rpx; background:#E7F4EE; color:#176B4C; font-size:26rpx; }
+.r3 .r-section { margin:2rpx 4rpx 4rpx; align-items:center; }
+.r3 .r-empty { text-align:center; padding:72rpx 36rpx; }
+.r3 .r-empty .r-dim { margin:16rpx 0 32rpx; }
+.r3 .r-state-icon { width:72rpx; height:72rpx; margin-bottom:24rpx; }
+.r3 .r-mask { position:fixed; z-index:30; left:0; right:0; top:0; bottom:0; background:rgba(23,33,28,.45); display:flex; align-items:flex-end; }
+.r3 .r-sheet { background:#FFFFFF; width:100%; border-radius:36rpx 36rpx 0 0; padding:12rpx 36rpx 36rpx; padding-bottom:calc(36rpx + env(safe-area-inset-bottom)); box-sizing:border-box; }
+.r3 .r-scroll { max-height:60vh; }
+.r3 .r-long { height:60vh; }
+.r3 .r-head { font-size:32rpx; font-weight:600; }
+.r3 .r-x { margin-right:-22rpx; }
+.r3 .r-x .r-icon { margin-right:0; width:40rpx; height:40rpx; }
+.r3 .r-center { z-index:40; align-items:center; justify-content:center; padding:0 64rpx; }
+.r3 .r-dialog { width:100%; text-align:center; padding:40rpx 36rpx 0; }
+.r3 .r-dialog .r-dim { margin:16rpx 0 30rpx; text-align:left; }
+.r3 .r-dialog .row { border-top:2rpx solid #E6EAE6; }
+.r3 .r-dialog .hit { flex:1; height:96rpx; font-size:30rpx; }
+.r3 .r-dialog .hit + .hit { font-weight:600; border-left:2rpx solid #E6EAE6; }
+.r3 .r-field { min-height:96rpx; border-bottom:2rpx solid #F0F3F0; }
+.r3 .r-field .r-icon { margin:0 0 0 12rpx; }
+.r3 .r-field-label { margin:26rpx 0 6rpx; font-weight:600; }
+.r3 .r-submit { margin-top:32rpx; }
+.r3 .r-pair { border-radius:24rpx; padding:6rpx; background:#F5F7F5; margin-top:18rpx; }
+.r3 .r-pair .hit { flex:1; color:#5E6A62; font-size:26rpx; min-height:76rpx; }
+.r3 .r-pair .chosen { background:white; border-radius:20rpx; color:#176B4C; font-weight:600; box-shadow:0 2rpx 8rpx rgba(23,33,28,.06); }
+
+
+/* 今日推荐 */
+.r3 .weather .city { font-size:36rpx; font-weight:700; }
+.r3 .sky { font-size:28rpx; }
+.r3 .degrees { font-size:44rpx; font-weight:700; }
+.r3 .scene-label { color:#5E6A62; }
+.r3 .change { font-size:24rpx; color:#176B4C; background:#F0F8F4; border-radius:24rpx; }
+.r3 .foot { color:#5E6A62; font-size:25rpx; }
+.r3 .r-divider { background:#D5DCD7; }
+.r3 .alternative { border-bottom:2rpx solid #F0F3F0; }
+.r3 .rule { border-bottom:2rpx solid #F0F3F0; }
+
+/* 推荐统计 */
+.r3.statistics .filters { color:#5E6A62; font-size:26rpx; }
+.r3.statistics .rate { border-right:2rpx solid #E6EAE6; }
+.r3.statistics .big { font-size:48rpx; font-weight:700; color:#176B4C; letter-spacing:-1.5rpx; }
+.r3.statistics .number { font-size:38rpx; font-weight:600; }
+.r3.statistics .period { border-top:2rpx solid #F0F3F0; font-size:23rpx; color:#5E6A62; }
+.r3.statistics .legend { font-size:22rpx; color:#5E6A62; }
+.r3.statistics .key { border-radius:5rpx; }
+.r3.statistics .recommended { background:#B9DCCB; }
+.r3.statistics .accepted { background:#1E8E63; }
+.r3.statistics .tick { font-size:22rpx; color:#5E6A62; }
+.r3.statistics .grid { border-top:2rpx dashed #E6EAE6; }
+.r3.statistics .bar { border-radius:7rpx 7rpx 0 0; }
+.r3.statistics .day-label { font-size:22rpx; color:#5E6A62; }
+.r3.statistics .scene-stat { font-size:26rpx; }
+.r3.statistics .track { background:#EFF3F0; border-radius:10rpx; }
+.r3.statistics .fill { background:#1E8E63; border-radius:10rpx; }
+.r3.statistics .count { font-weight:500; }
+.r3.statistics .pct { font-size:24rpx; color:#5E6A62; }
+.r3.statistics .record { border-bottom:2rpx solid #E6EAE6; }

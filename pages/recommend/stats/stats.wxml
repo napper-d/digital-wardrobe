@@ -1,0 +1,137 @@
+<view class="container r3 statistics">
+  <view class="row range">
+    <view wx:for="{{ranges}}" wx:key="*this" class="hit r-option" aria-role="button" aria-pressed="{{f.range===item}}" data-days="{{item}}" bindtap="rangeTap">
+      <view class="chip {{f.range===item?'on':''}}">{{item?'近 '+item+' 天':'自定义'}}</view>
+    </view>
+    <view class="hit filters {{applied?'r-link':''}}" bindtap="filter" aria-role="button" hover-class="r-pressed">
+      <image class="r-icon" src="../assets/filter.png"/>筛选
+    </view>
+  </view>
+  <view class="r-notice row" wx:if="{{applied}}">
+    <text class="grow">{{applied}}</text>
+    <view class="hit r-link" bindtap="filter" aria-role="button">修改</view>
+  </view>
+  <view class="r-tip r-warning row" wx:if="{{error}}">
+    <text class="grow">{{error}}{{stamp?'以下保留上次结果。':''}}</text>
+    <view class="hit r-link" bindtap="refresh" aria-role="button">重试</view>
+  </view>
+  <view class="r-tip r-warning" wx:if="{{partial}}">当前时段的拒绝记录不完整，曾拒绝数暂不可用。</view>
+  <block wx:if="{{stamp}}">
+    <view class="card stat-card">
+      <view class="row numbers">
+        <view class="rate" aria-role="button" bindtap="detail" data-metric="rate" hover-class="r-pressed">
+          <view class="big">{{totals.rate}}</view>
+          <view class="small sub">采用率</view>
+        </view>
+        <view class="r-metric" wx:for="{{metrics}}" wx:key="key" bindtap="detail" data-metric="{{item.key}}" aria-role="button" hover-class="r-pressed">
+          <view class="number">{{item.value}}</view><view class="small sub">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="row period">
+        <text class="grow">{{dates}}</text>
+        <view class="row update" aria-role="button" aria-label="刷新统计" bindtap="refresh">{{stamp}} 更新<image class="r-icon" src="../assets/refresh.png"/></view>
+      </view>
+    </view>
+    <view class="card r-empty" wx:if="{{!totals.total}}">
+      <image src="../assets/chart.png" class="r-state-icon"/>
+      <view class="title">该范围内暂无推荐记录</view>
+      <view class="small r-dim">试试其他日期、场合或天气。</view>
+      <view class="btn btn-ghost" aria-role="button" bindtap="clear">恢复近 7 天全部记录</view>
+      <view class="hit r-link" aria-role="button" bindtap="recommend">回到今日推荐</view>
+    </view>
+    <block wx:else>
+      <view class="card chart">
+        <view class="row">
+          <text class="title grow">每日趋势</text>
+          <view class="legend row"><view class="key recommended"></view>推荐<view class="key accepted"></view>采用</view>
+        </view>
+        <view wx:if="{{plot.prev||plot.next}}" class="row plot-nav">
+          <view class="hit r-link" bindtap="plotTap" data-end="{{plot.prev}}" wx:if="{{plot.prev}}" aria-role="button">更早</view>
+          <text class="grow tiny">{{plot.start}} 至 {{plot.end}}</text>
+          <view class="hit r-link" bindtap="plotTap" data-end="{{plot.next}}" wx:if="{{plot.next}}" aria-role="button">更晚</view>
+        </view>
+        <view class="plot">
+          <view class="tick top">{{scale}}</view><view class="tick mid">{{scale/2}}</view><view class="tick base">0</view>
+          <view class="grid top"></view><view class="grid mid"></view><view class="grid base"></view>
+          <scroll-view class="bar-scroll" scroll-x scroll-left="{{scrollLeft}}" show-scrollbar="{{false}}">
+            <view class="bar-list" style="width:{{span ? span+'rpx' : '100%'}}">
+              <view wx:for="{{bars}}" wx:key="date" class="column" data-date="{{item.date}}" bindtap="detail" aria-role="button" aria-label="{{item.label}} 推荐{{item.total}}次 采用{{item.adopted}}次" hover-class="r-pressed">
+                <view class="bar-container">
+                  <view class="bar recommended" style="height:{{item.h}}%"></view>
+                  <view class="bar accepted" style="height:{{item.a}}%"></view>
+                </view>
+                <view class="day-label">{{item.label}}</view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+        <view class="tiny sub">{{span?'左右滑动查看日期，点击柱形查看明细':'点击日期或柱形，查看当日搭配'}}</view>
+      </view>
+      <view class="card distribution">
+        <view class="row"><text class="title grow">场合分布</text><text class="small r-dim">共 {{totals.total}} 次推荐</text></view>
+        <view class="row scene-stat" wx:for="{{counts}}" wx:key="name" aria-role="button" data-scene="{{item.name}}" bindtap="detail" hover-class="r-pressed">
+          <text class="scene">{{item.name}}</text>
+          <view class="grow track"><view class="fill" style="width:{{item.pct}}%"></view></view>
+          <text class="count">{{item.count}} 次</text>
+          <text class="pct">{{item.pct}}%</text>
+        </view>
+      </view>
+      <view class="card row recent" bindtap="detail" aria-role="button" hover-class="r-pressed">
+        <text class="title grow">推荐明细</text>
+        <text class="small r-link">查看全部</text><image src="../assets/right.png" class="r-icon r-chevron"/>
+      </view>
+    </block>
+  </block>
+  <view class="r-mask" wx:if="{{sheet}}" catchtouchmove="noop" bindtap="close">
+    <view class="r-sheet" catchtap="noop">
+      <view class="row r-head">
+        <view class="grow">{{sheet==='dates'?'自定义日期':sheet==='filter'?'筛选推荐':detailTitle}}</view>
+        <view class="hit r-x" aria-role="button" aria-label="关闭" bindtap="close"><image class="r-icon" src="../assets/close.png"/></view>
+      </view>
+      <view class="row detail-tabs" wx:if="{{sheet==='detail'}}">
+        <view class="hit r-option" wx:for="{{detailOptions}}" wx:key="key" aria-role="button" data-metric="{{item.key}}" bindtap="changeMetric">
+          <view class="chip {{selectedMetric===item.key?'on':''}}">{{item.label}}</view>
+        </view>
+      </view>
+      <scroll-view class="r-scroll {{sheet==='detail'&&rows.length>=4?'r-long':''}}" scroll-y>
+        <block wx:if="{{sheet==='dates'}}">
+          <picker mode="date" value="{{draft.start}}" end="{{today}}" data-field="start" bindchange="dateChanged">
+            <view class="row r-field"><text class="grow">开始日期</text>{{draft.start}}<image class="r-icon" src="../assets/calendar.png"/></view>
+          </picker>
+          <picker mode="date" value="{{draft.end}}" end="{{today}}" data-field="end" bindchange="dateChanged">
+            <view class="row r-field"><text class="grow">结束日期</text>{{draft.end}}<image class="r-icon" src="../assets/calendar.png"/></view>
+          </picker>
+          <view class="r-tip r-warning" wx:if="{{dateError}}">{{dateError}}</view>
+          <view class="btn btn-primary r-submit" aria-role="button" bindtap="apply">确认日期</view>
+        </block>
+        <block wx:elif="{{sheet==='filter'}}">
+          <view class="r-field-label">场合</view>
+          <view class="row filter-grid">
+            <view class="hit filter-choice" aria-role="button" wx:for="{{sceneOptions}}" wx:key="*this" data-field="scene" data-value="{{item}}" bindtap="choice">
+              <view class="chip {{(draft.scene||'全部')===item?'on':''}}">{{item}}</view>
+            </view>
+          </view>
+          <view class="r-field-label">天气</view>
+          <view class="row filter-grid">
+            <view class="hit filter-choice" aria-role="button" wx:for="{{weatherOptions}}" wx:key="*this" data-field="sky" data-value="{{item}}" bindtap="choice">
+              <view class="chip {{(draft.sky||'全部')===item?'on':''}}">{{item}}</view>
+            </view>
+          </view>
+          <view class="row r-actions"><view class="btn btn-ghost" aria-role="button" bindtap="reset">重置</view><view class="btn btn-primary" aria-role="button" bindtap="apply">确认筛选</view></view>
+        </block>
+        <block wx:else>
+          <view class="small r-dim">{{rows.length?'按生成时的搭配展示，共 '+rows.length+' 条':'暂无符合条件的推荐'}}</view>
+          <view class="record" wx:for="{{rows}}" wx:key="id">
+            <view class="row"><text class="small grow">{{item.when}} · {{item.scene}} · {{item.sky}}</text><text class="small r-link">{{item.status}}</text></view>
+            <view class="row summary-pieces">
+              <view class="thumb {{part.tone}}" wx:for="{{item.items}}" wx:for-item="part" wx:key="id">
+                <image class="r-cloth" src="../assets/{{part.icon}}.png" aria-label="{{part.name}}"/>
+              </view>
+            </view>
+            <view class="tiny r-dim">{{item.list}}</view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

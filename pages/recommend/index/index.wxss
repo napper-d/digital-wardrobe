@@ -1,0 +1,23 @@
+.weather { padding:26rpx 28rpx; }
+.weather-img { width:96rpx; height:96rpx; margin:0 22rpx 0 0; flex:none; }
+.weather .drop { width:28rpx; height:28rpx; margin-left:8rpx; }
+.weather-info { text-align:right; }
+.conditions { display:flex; align-items:baseline; justify-content:flex-end; }
+.sky { margin-right:16rpx; }
+.degrees { line-height:1.1; margin-left:6rpx; }
+.scenes { margin:20rpx 2rpx 0; }
+.scene-label { width:80rpx; flex:none; }
+.outfit { padding:14rpx 28rpx 28rpx; }
+.piece { padding:14rpx 0; }
+.piece .thumb { margin-right:22rpx; width:110rpx; height:110rpx; }
+.change { padding:12rpx 20rpx; }
+.change .r-icon { width:28rpx; height:28rpx; margin-right:8rpx; }
+.foot { justify-content:center; margin:10rpx 0 0; }
+.foot .hit { flex:1; }
+.foot .r-icon { width:32rpx; height:32rpx; }
+.r-divider { width:2rpx; height:26rpx; }
+.alternative { margin-top:12rpx; }
+.temp { text-align:right; width:200rpx; margin-right:12rpx; height:80rpx; }
+.sky-options { margin-bottom:16rpx; }
+.rule { padding:20rpx 0; }
+.rule .grow { margin-right:16rpx; }
