@@ -6,7 +6,12 @@
     "pages/user/profile/profile",
     "pages/clothing/detail/detail",
     "pages/clothing/edit/edit",
-    "pages/recommend/stats/stats"
+    "pages/recommend/stats/stats",
+    "pages/tryon/index/index",
+    "pages/tryon/profile/profile",
+    "pages/tryon/outfits/outfits",
+    "pages/tryon/history/history",
+    "pages/tryon/edit/edit"
   ],
   "window": {
     "navigationBarBackgroundColor": "#F5F7F5",

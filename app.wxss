@@ -163,3 +163,28 @@ page {
 .r3.statistics .count { font-weight:500; }
 .r3.statistics .pct { font-size:24rpx; color:#5E6A62; }
 .r3.statistics .record { border-bottom:2rpx solid #E6EAE6; }
+
+/* 模拟试穿域，限定在 .studio 内 */
+.studio .row {gap:16rpx}
+.studio .chip {margin:0}
+.studio .card {margin-bottom:22rpx}
+.studio .body {line-height:1.7;margin:15rpx 0 22rpx}
+.studio .lead {font-weight:700;font-size:40rpx;line-height:1.5}
+.studio .hero {display:flex;align-items:center;padding:24rpx 12rpx 24rpx 32rpx;margin:22rpx 0;border-radius:32rpx}
+.studio .figure {height:446rpx;width:264rpx;flex:none}
+.studio .photo {height:320rpx;width:100%;border-radius:28rpx}
+.studio .line {margin:20rpx 0;line-height:1.6}
+.studio .actions {margin-top:24rpx}
+.studio .bar {justify-content:space-between}
+.studio .pair {display:flex;flex-wrap:wrap;gap:14rpx}
+.studio .slot {box-sizing:border-box;width:48%;padding:12rpx;gap:8rpx;border:2rpx solid #E6EAE6;border-radius:28rpx}
+.studio .slot.active {border-color:#1E8E63;background:#E7F4EE}
+.studio .mini {height:84rpx;width:84rpx;flex:none}
+.studio .preview {width:155rpx;height:250rpx;flex:none;border-radius:28rpx}
+.studio .input {padding:20rpx 0;border-bottom:2rpx solid #E6EAE6;height:60rpx}
+.studio .link {color:#176B4C;font-weight:600}
+.studio .veil {position:fixed;inset:0;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(23,33,28,.45);z-index:5}
+.studio .pop {width:540rpx;padding:40rpx}
+.studio .truncate {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.studio .tag {display:inline-flex}
+.studio .actions .btn {height:76rpx;font-size:26rpx}

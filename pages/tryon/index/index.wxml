@@ -1,0 +1,19 @@
+<view class="container studio">
+<view class="row bar"><view class="row" bindtap="open" data-path="profile"><image class="thumb mini t-a" mode="aspectFill" wx:if="{{profile}}" src="{{profile}}"/><view><view class="title">人体档案 ›</view><text class="muted small">{{profile?'已建档 · 可更换':'未建档'}}</text></view></view>
+<view class="chip on" bindtap="open" data-path="history">试穿历史 ›</view></view>
+<view class="hero t-c">
+  <view class="grow"><view class="small link">{{result?'试穿完成 · 已保存':'搭配预览'}}</view>
+  <view class="lead line truncate">{{choice.name}}</view>
+  <view class="small line" wx:for="{{choice.items}}" wx:key="id">{{item.slot}}　{{item.name}}</view>
+  <view class="chip tag" bindtap="open" data-path="outfits">我的搭配 ›</view></view>
+  <image mode="aspectFit" class="figure" src="{{choice.image}}"/>
+</view>
+<view class="card"><view class="row bar"><text class="title">已选单品 · {{choice.items.length}}</text><text class="link" bindtap="change">更换单品 ›</text></view>
+<view class="row actions"><image wx:for="{{choice.items}}" wx:key="id" class="thumb t-b" mode="aspectFit" src="{{item.image}}"/></view></view>
+<view class="btn btn-primary" bindtap="start">{{busy?'正在生成…':(result?'再次试穿':'开始试穿')}}</view>
+<view class="row bar line"><text class="tiny muted">本地插画示意 · 不上传照片</text><view class="tiny link" bindtap="toggle">{{fail?'已开启失败演示':'演示生成失败'}}</view></view>
+<view wx:if="{{dialog}}" class="veil"><view class="card pop">
+<view class="title">{{dialog.title}}</view><view class="body">{{dialog.text}}</view>
+<view class="row actions"><view wx:if="{{dialog.cancel}}" class="btn btn-ghost grow" bindtap="close">{{dialog.cancel}}</view><view class="btn btn-primary grow" bindtap="confirm">{{dialog.ok}}</view></view>
+</view></view>
+</view>

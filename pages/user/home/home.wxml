@@ -29,7 +29,7 @@
 
   <view class="quick">
     <view class="quick-item" bindtap="onTap">📷 录入衣物</view>
-    <view class="quick-item" bindtap="onTap">🧍 模拟试穿</view>
+    <view class="quick-item" bindtap="openTryon">🧍 模拟试穿</view>
   </view>
 
   <view class="section">

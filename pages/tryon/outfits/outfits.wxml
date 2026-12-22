@@ -1,0 +1,16 @@
+<view class="container studio">
+<view class="row bar line"><text class="lead">搭配收藏</text><text class="muted small">共 {{rows.length}} 套</text></view>
+<view class="row" style="margin-bottom:24rpx"><view class="btn btn-primary grow" bindtap="edit" data-id="0">＋ 新建搭配</view><view class="btn btn-ghost grow" bindtap="recommend">从推荐保存</view></view>
+<view class="card" wx:if="{{!rows.length}}">还没有搭配，点击上方按钮创建。</view>
+<view class="card" wx:for="{{rows}}" wx:key="id">
+<view class="row"><image class="preview {{index%2?'t-a':'t-c'}}" mode="aspectFit" src="{{item.image}}" bindtap="detail" data-i="{{index}}"/>
+<view class="grow"><view class="small link">{{item.items.length}} 件单品</view><view class="line title truncate">{{item.name}}</view>
+<view class="small muted body">{{item.summary}}</view>
+<view class="row bar"><text class="link" data-i="{{index}}" bindtap="use">去试穿 ›</text><text data-id="{{item.id}}" bindtap="edit">编辑</text><text class="muted small" bindtap="remove" data-i="{{index}}">删除</text></view></view></view></view>
+<view class="tiny muted">轻触插画放大查看</view>
+<view wx:if="{{zoom}}" class="veil" bindtap="collapse"><image class="photo t-c" style="height:85%;width:90%" mode="aspectFit" src="{{zoom}}"/></view>
+<view wx:if="{{dialog}}" class="veil"><view class="card pop">
+<view class="title">{{dialog.title}}</view><view class="body">{{dialog.text}}</view>
+<view class="row actions"><view wx:if="{{dialog.cancel}}" class="btn btn-ghost grow" bindtap="close">{{dialog.cancel}}</view><view class="btn btn-primary grow" bindtap="confirm">{{dialog.ok}}</view></view>
+</view></view>
+</view>
