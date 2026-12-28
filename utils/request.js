@@ -58,7 +58,14 @@ function buildQuery(params) {
 }
 
 function networkError(err) {
-  const e = new Error('网络连接失败，请确认后端服务已启动')
+  const raw = (err && err.errMsg) || ''
+  let msg = '网络连接失败，请确认后端服务已启动'
+  if (raw.indexOf('domain list') >= 0) {
+    msg = '请求域名未放行：请在开发者工具「详情 → 本地设置」勾选“不校验合法域名”，再重新编译'
+  } else if (raw.indexOf('timeout') >= 0) {
+    msg = '请求超时，请稍后重试'
+  }
+  const e = new Error(msg)
   e.code = -1
   e.raw = err
   return e
