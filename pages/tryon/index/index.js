@@ -2,6 +2,9 @@ const api = require('../../../utils/api')
 const fmt = require('../../../utils/format')
 const config = require('../../../utils/config')
 
+// 未结束的试穿任务编号：离开页面后重新进入时继续查询原任务，不重复提交
+const PENDING_KEY = 'tryonPendingRecordId'
+
 function app() { return getApp() }
 
 Page({
@@ -19,6 +22,7 @@ Page({
   onShow() {
     this.loadProfile()
     this.loadChoice()
+    this.resumePending()
   },
 
   onHide() {
@@ -34,6 +38,36 @@ Page({
       clearTimeout(this.pollTimer)
       this.pollTimer = null
     }
+  },
+
+  savePending(recordId) {
+    this.pendingId = recordId
+    try { wx.setStorageSync(PENDING_KEY, recordId) } catch (e) {}
+  },
+
+  clearPending() {
+    this.pendingId = 0
+    try { wx.removeStorageSync(PENDING_KEY) } catch (e) {}
+  },
+
+  // 重新进入页面时，若上次试穿任务尚未结束，继续查询原任务（只查本地状态，不重复提交）
+  resumePending() {
+    if (this.data.busy || this.pollTimer) return
+    let pending = this.pendingId
+    if (!pending) {
+      try { pending = Number(wx.getStorageSync(PENDING_KEY) || 0) } catch (e) { pending = 0 }
+    }
+    if (!pending) return
+    this.pendingId = pending
+    this.recordId = pending
+    this.setData({ busy: true, result: null, statusText: '正在确认试穿任务…' })
+    this.poll(0)
+  },
+
+  close() {
+    const d = this.data.dialog
+    if (d && d.action === 'retrySave') this.clearPending()
+    this.setData({ dialog: null })
   },
 
   loadProfile() {
@@ -148,6 +182,7 @@ Page({
         return this.ask('试穿未完成', '服务未返回任务编号，请稍后重试。', '重新试穿', 'start', '稍后再试')
       }
       this.recordId = task.recordId
+      this.savePending(task.recordId)
       this.handleStatus(task.status, null, 0)
     }).catch(err => {
       this.setData({ busy: false, statusText: '' })
@@ -158,6 +193,7 @@ Page({
   handleStatus(status, res, count) {
     if (status === '已成功') {
       this.stopPoll()
+      this.clearPending()
       const result = {
         recordId: this.recordId,
         imageUrl: (res && res.resultUrl) || '',
@@ -169,6 +205,7 @@ Page({
     }
     if (status === '已失败' || status === '结果拒绝') {
       this.stopPoll()
+      this.clearPending()
       this.setData({ busy: false, statusText: '' })
       if (status === '已失败') {
         this.ask('试穿未完成', '已确认生成服务失败，未写入历史。所选衣物已保留，可重新提交。', '重新试穿', 'start', '稍后再试')
@@ -180,8 +217,9 @@ Page({
     // 生成中 / 状态待确认 / 待保存：继续轮询原任务，不重复提交
     if (count >= config.tryOnPollMax) {
       this.stopPoll()
+      this.clearPending()
       this.setData({ busy: false, statusText: '' })
-      this.ask('试穿仍在生成中', '任务尚未完成，可稍后在试穿历史中查看结果，请勿重复提交。', '知道了')
+      this.ask('试穿仍在生成中', '任务尚未结束，若稍后生成成功会出现在试穿历史中；请勿重复提交。', '知道了')
       return
     }
     this.setData({
@@ -199,9 +237,23 @@ Page({
         this.handleStatus('状态待确认', null, count + 1)
         return
       }
+      if (err && err.code === 4403) {
+        // 结果已生成但暂存失败：只重试保存原结果（再次查询同一记录），不重新生成
+        this.stopPoll()
+        this.setData({ busy: false, statusText: '' })
+        this.ask('结果图保存失败', '试穿效果图已生成，但暂存失败。可重试保存原结果，无需重新生成。', '重试保存', 'retrySave', '稍后再试')
+        return
+      }
       this.stopPoll()
+      this.clearPending()
       this.setData({ busy: false, statusText: '' })
       this.ask('试穿未完成', fmt.errorText(err), '重新试穿', 'start', '稍后再试')
     })
+  },
+
+  retrySave() {
+    if (!this.recordId || this.data.busy) return
+    this.setData({ busy: true, statusText: '正在保存结果图…' })
+    this.poll(0)
   }
 })

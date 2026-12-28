@@ -80,6 +80,8 @@ Page({
   },
 
   loadList(page, append) {
+    // 只采纳最后一次查询的结果，避免快速切换筛选时旧响应覆盖新结果
+    const seq = (this.listSeq = (this.listSeq || 0) + 1)
     const { active, size, selectedIds } = this.data
     const query = { page, size }
     if (active.category) query.category = active.category
@@ -87,6 +89,7 @@ Page({
     if (active.season) query.season = active.season
     this.setData({ loading: true })
     return api.clothing.list(query).then(res => {
+      if (seq !== this.listSeq) return
       const list = (res.items || []).map(it => ({
         id: it.itemId,
         image: it.photoUrl || '',
@@ -104,6 +107,7 @@ Page({
         loading: false
       })
     }).catch(err => {
+      if (seq !== this.listSeq) return
       this.setData({ loading: false })
       fmt.toast(fmt.errorText(err))
     })
