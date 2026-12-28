@@ -1,41 +1,68 @@
 <view class="container">
-  <view class="photo {{edit.photo.tone}}">
-    <text class="photo-icon">{{edit.photo.icon}}</text>
-    <text class="photo-tip">{{edit.editing ? '编辑时照片不可更换' : '点击更换照片'}}</text>
+  <view class="photo-wrap" bindtap="choosePhoto">
+    <image wx:if="{{photoUrl}}" class="photo-img" mode="aspectFit" src="{{photoUrl}}"/>
+    <view wx:else class="photo t-a">
+      <text class="photo-icon">📷</text>
+      <text class="photo-tip">{{editing ? '编辑时照片不可更换' : '点击添加衣物照片'}}</text>
+    </view>
+    <text class="photo-tip" wx:if="{{photoUrl}}">{{editing ? '编辑时照片不可更换' : (recognizing ? '正在识别属性…' : '点击更换照片')}}</text>
   </view>
 
-  <view class="card suggest">
+  <view class="card suggest" wx:if="{{recognized || recognizing}}">
     <view class="row">
       <text class="title grow">识别建议</text>
-      <text class="tiny muted" wx:if="{{edit.recognized}}">已识别 4 项</text>
-      <text class="tiny muted" wx:else>未识别</text>
+      <text class="tiny muted" wx:if="{{recognizing}}">识别中…</text>
+      <text class="tiny muted" wx:elif="{{recognized}}">已识别 {{suggestions.length}} 项 · 点击可套用</text>
     </view>
-    <view class="sug-list" wx:if="{{edit.recognized}}">
-      <view class="sug" wx:for="{{edit.suggestions}}" wx:key="label">
+    <view class="sug-list" wx:if="{{recognized}}">
+      <view class="sug" wx:for="{{suggestions}}" wx:key="label" data-field="{{item.field}}" data-value="{{item.value}}" bindtap="applySuggestion">
         <text class="sug-label">{{item.label}}</text>
         <text class="sug-value">{{item.value}}</text>
         <text class="sug-conf">{{item.confidence}}</text>
       </view>
     </view>
-    <view class="sug-fail" wx:else>
+  </view>
+
+  <view class="card suggest" wx:if="{{recognized === false && hasPhoto && !recognizing}}">
+    <view class="row">
+      <text class="title grow">识别建议</text>
+      <text class="tiny muted">未识别</text>
+    </view>
+    <view class="sug-fail">
       <text class="sug-fail-text">照片未能识别出属性，请手工填写。已填内容不会丢失。</text>
     </view>
   </view>
 
   <view class="card form">
-    <view class="row-line" wx:for="{{edit.fields}}" wx:key="label">
-      <text class="label"><text class="star">*</text>{{item.label}}</text>
-      <text class="value" wx:if="{{item.value}}">{{item.value}} ›</text>
-      <text class="placeholder" wx:else>{{item.placeholder}} ›</text>
-    </view>
+    <picker mode="selector" range="{{categoryOptions}}" bindchange="onCategoryChange" disabled="{{!categoryOptions.length}}">
+      <view class="row-line">
+        <text class="label"><text class="star">*</text>品类</text>
+        <text class="value" wx:if="{{category}}">{{category}} ›</text>
+        <text class="placeholder" wx:else>请选择品类 ›</text>
+      </view>
+    </picker>
+    <picker mode="selector" range="{{subcategoryOptions}}" bindchange="onSubcategoryChange" disabled="{{!subcategoryOptions.length}}">
+      <view class="row-line">
+        <text class="label"><text class="star">*</text>子类</text>
+        <text class="value" wx:if="{{subcategory}}">{{subcategory}} ›</text>
+        <text class="placeholder" wx:else>{{category ? '请选择子类 ›' : '请先选择品类'}}</text>
+      </view>
+    </picker>
+    <picker mode="selector" range="{{colorOptions}}" bindchange="onColorChange" disabled="{{!colorOptions.length}}">
+      <view class="row-line">
+        <text class="label"><text class="star">*</text>主色</text>
+        <text class="value" wx:if="{{primaryColor}}">{{primaryColor}} ›</text>
+        <text class="placeholder" wx:else>请选择主色 ›</text>
+      </view>
+    </picker>
     <view class="row-line">
       <text class="label"><text class="star">*</text>适用季节</text>
       <view class="seasons">
-        <view class="chip {{item.on ? 'on' : ''}}" wx:for="{{edit.seasons}}" wx:key="name">{{item.name}}</view>
+        <view class="chip {{item.on ? 'on' : ''}}" wx:for="{{seasons}}" wx:key="name" data-index="{{index}}" bindtap="toggleSeason">{{item.name}}</view>
       </view>
     </view>
   </view>
 
-  <view class="btn btn-primary save {{edit.complete ? '' : 'off'}}" bindtap="onTap">保存</view>
+  <view class="btn btn-primary save {{complete ? '' : 'off'}}" bindtap="save">{{saving ? '保存中…' : '保存'}}</view>
   <view class="tiny muted tip">品类与子类需一致，必填项未完成时保存不可用</view>
 </view>

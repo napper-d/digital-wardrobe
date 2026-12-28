@@ -3,10 +3,11 @@
 <input class="input" value="{{name}}" placeholder="例如，春日通勤" maxlength="20" bindinput="input"/>
 <view wx:if="{{mode==='recommend'}}" class="small link line">已带入今日推荐，可调整后保存。</view></view>
 <view class="card"><view class="row bar"><text class="title">从衣橱选择</text><text class="small link">已选 {{ids.length}} 件</text></view>
-<view class="small muted body">上装、下装各选一件，外套可选。再次点击取消。</view>
+<view class="small muted body">上装（或外套）和下装各选一件，其余品类可选。再次点击取消。</view>
 <view class="pair"><view wx:for="{{options}}" wx:key="id" class="row slot {{item.active?'active':''}}" bindtap="choose" data-id="{{item.id}}">
-<image mode="aspectFit" class="mini" src="{{item.image}}"/><view class="grow"><view class="tiny link">{{item.slot}}{{item.active?' ✓':''}}</view><view class="small">{{item.name}}</view></view></view></view></view>
-<view class="btn btn-primary" bindtap="save">{{mode==='pick'?'用于试穿':'保存搭配'}}</view>
+<image mode="aspectFit" class="mini" src="{{item.image}}"/><view class="grow"><view class="tiny link">{{item.slot}}{{item.active?' ✓':''}}</view><view class="small">{{item.name}}</view></view></view></view>
+<view wx:if="{{!loading && !options.length}}" class="small muted body">衣橱里还没有可用衣物，请先到衣橱页录入。</view></view>
+<view class="btn btn-primary" bindtap="save">{{saving?'保存中…':(mode==='pick'?'用于试穿':'保存搭配')}}</view>
 <view wx:if="{{dialog}}" class="veil"><view class="card pop">
 <view class="title">{{dialog.title}}</view><view class="body">{{dialog.text}}</view>
 <view class="row actions"><view wx:if="{{dialog.cancel}}" class="btn btn-ghost grow" bindtap="close">{{dialog.cancel}}</view><view class="btn btn-primary grow" bindtap="confirm">{{dialog.ok}}</view></view>

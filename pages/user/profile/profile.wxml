@@ -1,8 +1,58 @@
-<view class="container">
-  <view class="card ph">
-    <view class="ph-title">我的</view>
-    <view class="ph-line">个人信息与偏好设置。占位页，归 R4。</view>
-    <view class="ph-line">待建：</view>
-    <view class="ph-line">· 个人信息与偏好设置页</view>
+<view class="container profile">
+  <view class="card head">
+    <view class="avatar" bindtap="chooseAvatar">
+      <image wx:if="{{avatarUrl}}" class="avatar-img" mode="aspectFill" src="{{avatarUrl}}"/>
+      <text wx:else class="avatar-ph">头像</text>
+    </view>
+    <view class="grow">
+      <view class="title">{{nickname || '微信用户'}}</view>
+      <view class="tiny muted">点击头像可从相册或相机更换 · 用户编号 {{userId}}</view>
+    </view>
   </view>
+
+  <view class="card">
+    <view class="title">昵称</view>
+    <view class="row line">
+      <input class="grow input" value="{{nicknameInput}}" maxlength="32" placeholder="请输入昵称" bindinput="onNicknameInput"/>
+      <view class="btn btn-primary btn-sm" bindtap="saveNickname">保存</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="title">常用城市</view>
+    <view class="row line">
+      <text class="grow">{{cityName || '未设置'}}</text>
+      <text class="tiny muted">{{defaultCityId || '—'}}</text>
+    </view>
+    <view class="row line">
+      <input class="grow input" value="{{cityKeyword}}" placeholder="输入城市名搜索，例如 杭州" bindinput="onCityInput" confirm-type="search" bindconfirm="searchCity"/>
+      <view class="btn btn-ghost btn-sm" bindtap="searchCity">{{searching ? '搜索中' : '搜索'}}</view>
+    </view>
+    <view class="results" wx:if="{{cityResults.length}}">
+      <view class="result row" wx:for="{{cityResults}}" wx:key="cityId" data-id="{{item.cityId}}" data-name="{{item.name}}" bindtap="pickCity">
+        <text class="grow">{{item.name}}</text>
+        <text class="tiny muted">{{item.adm1}} {{item.country}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="title">常用场合</view>
+    <view class="chips wrap line">
+      <view class="chip {{defaultOccasion === item ? 'on' : ''}}" wx:for="{{occasions}}" wx:key="*this" data-value="{{item}}" bindtap="pickOccasion">{{item}}</view>
+    </view>
+    <view class="tiny muted">再次点击已选场合可清除；推荐页默认使用这里的城市与场合。</view>
+  </view>
+
+  <view class="card">
+    <view class="title">温度单位</view>
+    <view class="chips wrap line">
+      <view class="chip {{temperatureUnit === 'C' ? 'on' : ''}}" data-value="C" bindtap="pickUnit">摄氏度 ℃</view>
+      <view class="chip {{temperatureUnit === 'F' ? 'on' : ''}}" data-value="F" bindtap="pickUnit">华氏度 ℉</view>
+    </view>
+  </view>
+
+  <view class="btn btn-ghost" bindtap="resetPref">恢复默认设置</view>
+  <view class="btn btn-ghost logout" bindtap="logout">退出登录</view>
+  <view class="tiny muted foot">数字衣橱 · 登录态与数据均保存在服务端</view>
 </view>

@@ -14,38 +14,50 @@
     </view>
   </view>
 
-  <view class="filter" wx:for="{{filters}}" wx:key="name" wx:for-item="group">
+  <view class="filter" wx:for="{{filters}}" wx:key="key" wx:for-item="group">
     <text class="filter-label">{{group.name}}</text>
     <scroll-view class="chips" scroll-x>
-      <view class="chip {{index === 0 ? 'on' : ''}}" wx:for="{{group.options}}" wx:key="*this">{{item}}</view>
+      <view class="chip {{active[group.key] === opt.value ? 'on' : ''}}" wx:for="{{group.options}}" wx:for-item="opt" wx:key="value" data-key="{{group.key}}" data-value="{{opt.value}}" bindtap="pickFilter">{{opt.label}}</view>
     </scroll-view>
   </view>
 
   <view class="list">
-    <view class="card item {{item.selected ? 'picked' : ''}}" wx:for="{{items}}" wx:key="id" bindtap="onTap">
-      <view class="check {{item.selected ? 'on' : ''}}">{{item.selected ? '✓' : ''}}</view>
-      <view class="thumb {{item.tone}}">{{item.icon}}</view>
+    <view class="card item {{item.selected ? 'picked' : ''}}" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="openDetail">
+      <view class="check {{item.selected ? 'on' : ''}}" data-id="{{item.id}}" catchtap="toggleSelect">{{item.selected ? '✓' : ''}}</view>
+      <image wx:if="{{item.image}}" class="thumb img" mode="aspectFill" src="{{item.image}}"/>
+      <view wx:else class="thumb {{item.tone}}">{{item.icon}}</view>
       <view class="grow">
         <view class="name">{{item.name}}</view>
         <view class="meta">{{item.meta}}</view>
       </view>
       <text class="arrow">›</text>
     </view>
+    <view class="card empty" wx:if="{{!loading && !items.length}}">
+      <view class="muted small">{{emptyWardrobe ? '衣橱还是空的，点击下方按钮录入第一件衣物。' : '没有符合筛选条件的衣物。'}}</view>
+    </view>
+    <view class="tiny muted load-tip" wx:elif="{{items.length}}">共 {{total}} 件{{matched !== total ? '（筛选匹配 ' + matched + ' 件）' : ''}}{{items.length < total ? ' · 上拉加载更多' : ''}}</view>
   </view>
 
-  <view class="batch">
-    <text class="batch-text">已选 1 件</text>
-    <view class="btn btn-ghost batch-btn" bindtap="onTap">取消</view>
+  <view class="add-fab" bindtap="addClothing">＋ 录入衣物</view>
+
+  <view class="undo" wx:if="{{showUndo}}">
+    <text class="undo-text">{{undoText}}</text>
+    <text class="undo-btn" bindtap="undoDelete">撤销</text>
+  </view>
+
+  <view class="batch" wx:if="{{selectedIds.length}}">
+    <text class="batch-text">已选 {{selectedIds.length}} 件</text>
+    <view class="btn btn-ghost batch-btn" bindtap="clearSelect">取消</view>
     <view class="btn btn-primary batch-btn" bindtap="onBatchDelete">删除</view>
   </view>
 
   <view class="mask" wx:if="{{showBatch}}">
     <view class="dialog">
-      <view class="dialog-title">删除 1 件衣物？</view>
-      <view class="dialog-text">删除后 10 秒内可整批撤销。其中 1 件在最近一次推荐中，删除后本次推荐结果会失效。</view>
+      <view class="dialog-title">删除 {{batchCount}} 件衣物？</view>
+      <view class="dialog-text">{{batchText}}</view>
       <view class="dialog-actions">
-        <view class="dialog-btn" bindtap="onCancel">取消</view>
-        <view class="dialog-btn danger" bindtap="onCancel">删除</view>
+        <view class="dialog-btn" bindtap="onCancelBatch">取消</view>
+        <view class="dialog-btn danger" bindtap="confirmBatchDelete">删除</view>
       </view>
     </view>
   </view>

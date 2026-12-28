@@ -11,13 +11,16 @@
 .filter .chips { flex: 1; white-space: nowrap; }
 .filter .chip { display: inline-flex; margin-right: 12rpx; }
 
-.list { margin-top: 20rpx; }
+.list { margin-top: 20rpx; padding-bottom: 140rpx; }
 .item { display: flex; align-items: center; margin-bottom: 16rpx; padding: 20rpx; }
 .item.picked { border: 2rpx solid #BFE0D0; background: #F7FBF9; }
 .item .thumb { margin: 0 20rpx 0 16rpx; }
+.item .thumb.img { width: 124rpx; height: 124rpx; border-radius: 28rpx; flex: none; background: #EEF2EF; }
 .item .name { font-size: 28rpx; font-weight: 500; }
 .item .meta { font-size: 22rpx; color: #7C877F; margin-top: 4rpx; }
 .arrow { font-size: 32rpx; color: #C4CCC6; }
+.empty { text-align: center; padding: 48rpx 28rpx; }
+.load-tip { text-align: center; padding: 12rpx 0 20rpx; }
 
 .check {
   width: 40rpx; height: 40rpx; border-radius: 20rpx; flex: none;
@@ -26,8 +29,23 @@
 }
 .check.on { background: #1E8E63; border-color: #1E8E63; }
 
+.add-fab {
+  position: fixed; right: 32rpx; bottom: 48rpx; z-index: 5;
+  height: 88rpx; padding: 0 34rpx; border-radius: 44rpx;
+  background: #1E8E63; color: #FFFFFF; font-size: 28rpx; font-weight: 600;
+  display: flex; align-items: center; box-shadow: 0 8rpx 24rpx rgba(30, 142, 99, 0.3);
+}
+
+.undo {
+  position: fixed; left: 32rpx; right: 32rpx; bottom: 150rpx; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #17211C; color: #FFFFFF; border-radius: 24rpx; padding: 24rpx 28rpx;
+}
+.undo-text { font-size: 24rpx; }
+.undo-btn { font-size: 24rpx; color: #9BE3C0; font-weight: 600; margin-left: 20rpx; }
+
 .batch {
-  position: fixed; left: 0; right: 0; bottom: 0;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
   display: flex; align-items: center;
   background: #FFFFFF; border-top: 2rpx solid #E6EAE6;
   padding: 20rpx 32rpx 36rpx;
@@ -36,7 +54,7 @@
 .batch-btn { width: 160rpx; height: 72rpx; font-size: 26rpx; margin-left: 16rpx; }
 
 .mask {
-  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 20;
   background: rgba(23, 33, 28, 0.45);
   display: flex; align-items: center; justify-content: center;
   padding: 0 64rpx;

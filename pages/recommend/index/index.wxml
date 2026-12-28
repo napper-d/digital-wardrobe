@@ -9,7 +9,7 @@
     <view class="weather-info" wx:elif="{{weatherMissing}}"><view>天气获取失败</view><view class="tiny r-link">重试或手动设置</view></view>
     <view class="weather-info" wx:else>
       <view class="conditions"><text class="sky">{{w.sky}}</text><text class="small">最低 </text><text class="degrees">{{w.temp}}°</text></view>
-      <view class="tiny sub">{{w.manual ? '用户手动设置' : '模拟天气'}} · {{w.stamp}}</view>
+      <view class="tiny sub">{{w.manual ? '用户手动设置' : '服务天气'}} · {{w.stamp}}</view>
     </view>
   </view>
   <view class="row scenes">
@@ -30,10 +30,10 @@
   </view>
   <view class="card outfit" wx:if="{{active}}">
     <view class="row piece" wx:for="{{items}}" wx:key="id" aria-role="button" hover-class="r-pressed" data-id="{{item.id}}" bindtap="openItem" aria-label="更换或排除{{item.name}}">
-      <view class="thumb {{item.tone}}"><image class="r-cloth" src="../assets/{{item.icon}}.png" mode="aspectFit"/></view>
+      <view class="thumb {{item.tone}}"><image wx:if="{{item.thumbnailUrl}}" class="r-cloth" src="{{item.thumbnailUrl}}" mode="aspectFill"/><image wx:else class="r-cloth" src="../assets/{{item.icon}}.png" mode="aspectFit"/></view>
       <view class="grow">
         <view class="r-name">{{item.name}}</view>
-        <view class="tiny sub">{{item.type}} · {{item.season}}</view>
+        <view class="tiny sub">{{item.type}}</view>
       </view>
       <view class="row change"><image src="../assets/switch.png" class="r-icon"/>更换</view>
     </view>
@@ -73,7 +73,7 @@
             <view class="row r-field"><text class="grow">城市</text>{{form.city}}<image src="../assets/down.png" class="r-icon"/></view>
           </picker>
           <view class="r-pair row">
-            <view class="hit {{!form.manual?'chosen':''}}" bindtap="refreshWeather" aria-role="button">模拟天气</view>
+            <view class="hit {{!form.manual?'chosen':''}}" bindtap="autoMode" aria-role="button">自动天气</view>
             <view class="hit {{form.manual?'chosen':''}}" bindtap="manual" aria-role="button">手动设置</view>
           </view>
           <block wx:if="{{form.manual}}">
@@ -86,7 +86,7 @@
           </block>
           <view class="row r-field" wx:else>
             <text class="grow" wx:if="{{weatherMissing}}">暂无天气数据</text>
-            <text class="grow" wx:else>{{form.sky}} · 最低 {{form.temp}} ℃</text>
+            <text class="grow" wx:else>{{form.sky}} · 最低 {{form.value}} ℃</text>
             <view class="hit r-link" aria-role="button" bindtap="refreshWeather">刷新天气</view>
           </view>
           <view class="r-warning r-tip" wx:if="{{weatherError}}">{{weatherError}}</view>
@@ -95,8 +95,8 @@
         <block wx:elif="{{sheet==='replace'}}">
           <view class="small r-dim">替换「{{selected.name}}」，保留其余单件。</view>
           <view class="row piece alternative" wx:for="{{choices}}" wx:key="id" aria-role="button" data-id="{{item.id}}" bindtap="choose" hover-class="r-pressed">
-            <view class="thumb {{item.tone}}"><image src="../assets/{{item.icon}}.png" class="r-cloth"/></view>
-            <view class="grow"><view class="r-name">{{item.name}}</view><view class="tiny sub">{{item.type}} · {{item.season}}</view></view>
+            <view class="thumb {{item.tone}}"><image wx:if="{{item.thumbnailUrl}}" src="{{item.thumbnailUrl}}" mode="aspectFill" class="r-cloth"/><image wx:else src="../assets/{{item.icon}}.png" class="r-cloth"/></view>
+            <view class="grow"><view class="r-name">{{item.name}}</view><view class="tiny sub">{{item.type}}</view></view>
             <text class="r-link">换上</text>
           </view>
           <block wx:if="{{!choices.length}}">

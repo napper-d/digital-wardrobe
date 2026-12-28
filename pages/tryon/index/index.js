@@ -1,30 +1,207 @@
-const {store} = require('../../../mock/tryon')
+const api = require('../../../utils/api')
+const fmt = require('../../../utils/format')
+const config = require('../../../utils/config')
+
+function app() { return getApp() }
+
 Page({
   ...require('../shared'),
-  data:{busy:false,fail:false},
-  onShow(){this.setData({choice:store.selected,profile:store.profile,result:null})},
-  change(){wx.navigateTo({url:'/pages/tryon/edit/edit?mode=pick'})},
-  profile(){wx.navigateTo({url:'/pages/tryon/profile/profile'})},
-  toggle(){this.setData({fail:!this.data.fail})},
-  start(){
-    if(this.data.busy)return
-    if(!store.profile)return this.ask('请先建立人体档案','选择正面全身照并保存，再回来试穿。','去建档','profile','取消')
-    this.ask('确认本次试穿','正式服务需要将人体照和所选衣物图交给虚拟试穿服务生成效果图。本次为本地演示，不上传照片。','同意并试穿','submit','取消')
+  data: {
+    busy: false,
+    profilePhoto: '',
+    profileReady: false,
+    choice: { name: '自由搭配', items: [] },
+    result: null,
+    figure: '',
+    statusText: ''
   },
-  submit(){
-    if(this.data.busy)return
-    const choice=this.data.choice,fail=this.data.fail
-    this.setData({busy:true,result:null})
-    this.timer=setTimeout(()=>{
-      this.setData({busy:false,fail:false})
-      if(fail)return this.ask('试穿未完成','已确认生成服务失败，未写入历史。所选衣物已保留，可重新提交。','重新试穿','start','稍后再试')
-      const d=new Date()
-      const result={...choice,id:store.next++,time:(d.getMonth()+1)+'月'+d.getDate()+'日  '+d.toTimeString().slice(0,5)}
-      store.history.unshift(result)
-      this.setData({result})
-    },1100)
-  },
-  onHide(){clearTimeout(this.timer);this.setData({busy:false})},
-  onUnload(){clearTimeout(this.timer)}
 
+  onShow() {
+    this.loadProfile()
+    this.loadChoice()
+  },
+
+  onHide() {
+    this.stopPoll()
+  },
+
+  onUnload() {
+    this.stopPoll()
+  },
+
+  stopPoll() {
+    if (this.pollTimer) {
+      clearTimeout(this.pollTimer)
+      this.pollTimer = null
+    }
+  },
+
+  loadProfile() {
+    return api.tryon.getProfile().then(profile => {
+      if (!profile) {
+        this.profile = null
+        this.setData({ profileReady: false, profilePhoto: '' })
+        return
+      }
+      this.profile = profile
+      return api.clothing.photoAccess(profile.photoId, '人体照片').then(res => {
+        this.setData({ profileReady: true, profilePhoto: res.url || '' })
+      }).catch(() => this.setData({ profileReady: true, profilePhoto: '' }))
+    }).catch(() => this.setData({ profileReady: false, profilePhoto: '' }))
+  },
+
+  loadChoice() {
+    const g = app().globalData
+    if (g.tryonChoice) {
+      this.applyChoice(g.tryonChoice)
+      return
+    }
+    api.recommend.current('READ').then(res => {
+      const rec = res && res.current
+      if (rec && rec.items && rec.items.length) {
+        const choice = {
+          name: '今日推荐',
+          items: rec.items.map(it => ({
+            itemId: it.itemId, name: it.itemLabel, category: it.category, image: it.thumbnailUrl || ''
+          }))
+        }
+        g.tryonChoice = choice
+        this.applyChoice(choice)
+        return
+      }
+      return api.tryon.outfitList().then(list => {
+        const first = (list.items || [])[0]
+        if (!first) {
+          this.applyChoice({ name: '自由搭配', items: [] })
+          return
+        }
+        return api.clothing.list({ page: 1, size: 50 }).then(cl => {
+          const map = {}
+          ;(cl.items || []).forEach(it => {
+            map[it.itemId] = { itemId: it.itemId, name: it.subcategory || it.category, category: it.category, image: it.thumbnailUrl || it.photoUrl || '' }
+          })
+          const choice = {
+            outfitId: first.outfitId,
+            name: first.name,
+            items: (first.itemIds || []).map(id => map[id]).filter(Boolean)
+          }
+          g.tryonChoice = choice
+          this.applyChoice(choice)
+        })
+      })
+    }).catch(() => this.applyChoice({ name: '自由搭配', items: [] }))
+  },
+
+  applyChoice(choice) {
+    const items = (choice.items || []).map(it => ({
+      id: it.itemId || it.id,
+      slot: it.category || it.slot || '',
+      name: it.name,
+      image: it.image || ''
+    }))
+    const vm = { outfitId: choice.outfitId, name: choice.name || '自由搭配', items, itemIds: items.map(i => i.id) }
+    this.choice = vm
+    const result = this.data.result
+    const figure = (result && result.imageUrl) || this.data.profilePhoto || (items[0] && items[0].image) || ''
+    this.setData({
+      choice: { name: vm.name, items },
+      figure
+    })
+  },
+
+  change() {
+    wx.navigateTo({ url: '/pages/tryon/edit/edit?mode=pick' })
+  },
+
+  goProfile() {
+    wx.navigateTo({ url: '/pages/tryon/profile/profile' })
+  },
+
+  start() {
+    if (this.data.busy) return
+    if (!this.profile) {
+      return this.ask('请先建立人体档案', '选择正面全身照并保存，再回来试穿。', '去建档', 'goProfile', '取消')
+    }
+    const choice = this.choice || { items: [] }
+    if (!choice.items || !choice.items.length) {
+      return this.ask('还没有选择单品', '请先更换单品，从上装、下装中选择要试穿的衣物。', '去选择', 'change', '取消')
+    }
+    this.ask('确认本次试穿', '正式服务需要将人体照和所选衣物图交给虚拟试穿服务生成效果图。同意后将上传照片并开始生成。', '同意并试穿', 'submit', '取消')
+  },
+
+  submit() {
+    if (this.data.busy) return
+    if (!this.profile) return this.start()
+    const choice = this.choice || { items: [] }
+    const payload = {
+      profileVersion: this.profile.version,
+      name: choice.name || '自由搭配',
+      consent: true,
+      requestId: fmt.uuid()
+    }
+    if (choice.outfitId) payload.outfitId = choice.outfitId
+    else payload.itemIds = (choice.items || []).map(i => i.id)
+    this.setData({ busy: true, result: null, statusText: '正在提交试穿任务…' })
+    api.tryon.create(payload).then(task => {
+      if (!task || !task.recordId) {
+        this.setData({ busy: false, statusText: '' })
+        return this.ask('试穿未完成', '服务未返回任务编号，请稍后重试。', '重新试穿', 'start', '稍后再试')
+      }
+      this.recordId = task.recordId
+      this.handleStatus(task.status, null, 0)
+    }).catch(err => {
+      this.setData({ busy: false, statusText: '' })
+      this.ask('试穿未完成', fmt.errorText(err) + ' 所选衣物已保留，可重新提交。', '重新试穿', 'start', '稍后再试')
+    })
+  },
+
+  handleStatus(status, res, count) {
+    if (status === '已成功') {
+      this.stopPoll()
+      const result = {
+        recordId: this.recordId,
+        imageUrl: (res && res.resultUrl) || '',
+        time: fmt.fmtDateTime((res && res.completedAt) || new Date().toISOString())
+      }
+      this.setData({ busy: false, result, figure: result.imageUrl || this.data.figure, statusText: '' })
+      this.toast('试穿完成')
+      return
+    }
+    if (status === '已失败' || status === '结果拒绝') {
+      this.stopPoll()
+      this.setData({ busy: false, statusText: '' })
+      if (status === '已失败') {
+        this.ask('试穿未完成', '已确认生成服务失败，未写入历史。所选衣物已保留，可重新提交。', '重新试穿', 'start', '稍后再试')
+      } else {
+        this.ask('试穿结果未通过检查', '生成的结果图不符合要求，未保存到试穿历史。所选衣物已保留，可重新提交。', '重新试穿', 'start', '稍后再试')
+      }
+      return
+    }
+    // 生成中 / 状态待确认 / 待保存：继续轮询原任务，不重复提交
+    if (count >= config.tryOnPollMax) {
+      this.stopPoll()
+      this.setData({ busy: false, statusText: '' })
+      this.ask('试穿仍在生成中', '任务尚未完成，可稍后在试穿历史中查看结果，请勿重复提交。', '知道了')
+      return
+    }
+    this.setData({
+      statusText: status === '待保存' ? '结果图保存中…' : (status === '状态待确认' ? '生成服务状态确认中…' : '正在生成试穿效果图…')
+    })
+    this.pollTimer = setTimeout(() => this.poll(count), config.tryOnPollIntervalMs)
+  },
+
+  poll(count) {
+    if (!this.recordId) return
+    api.tryon.query(this.recordId).then(res => {
+      this.handleStatus(res.status, res, count + 1)
+    }).catch(err => {
+      if (err && err.code === 4402) {
+        this.handleStatus('状态待确认', null, count + 1)
+        return
+      }
+      this.stopPoll()
+      this.setData({ busy: false, statusText: '' })
+      this.ask('试穿未完成', fmt.errorText(err), '重新试穿', 'start', '稍后再试')
+    })
+  }
 })

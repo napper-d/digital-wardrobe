@@ -1,20 +1,25 @@
 <view class="container">
   <view class="greet">
-    <view class="grow">
-      <view class="hello">早上好</view>
+    <view class="grow" bindtap="openProfile">
+      <view class="hello">{{greeting}}，{{nickname}}</view>
       <view class="small muted">今天想穿得轻松一点，还是正式一点？</view>
     </view>
-    <view class="weather">☀️ 18° 多云</view>
+    <view class="weather" bindtap="openRecommend" wx:if="{{weather}}">
+      <image class="w-icon" src="/pages/recommend/assets/{{weather.icon}}.png" mode="aspectFit"/>
+      <text>{{weather.temp}}° {{weather.sky}}</text>
+    </view>
+    <view class="weather" bindtap="openRecommend" wx:elif="{{weatherFailed}}">天气获取失败</view>
   </view>
 
   <view class="section">
     <text class="title">今日搭配</text>
-    <text class="more">杭州 · 通勤 ›</text>
+    <text class="more" bindtap="openRecommend">{{cityName}} · {{occasion || '选择城市'}} ›</text>
   </view>
 
-  <view class="card">
-    <view class="item" wx:for="{{outfit}}" wx:key="name">
-      <view class="thumb {{item.tone}}">{{item.icon}}</view>
+  <view class="card" wx:if="{{hasOutfit}}">
+    <view class="item" wx:for="{{outfit}}" wx:key="id">
+      <image wx:if="{{item.image}}" class="thumb img" mode="aspectFill" src="{{item.image}}"/>
+      <view wx:else class="thumb {{item.tone}}">{{item.icon}}</view>
       <view class="grow">
         <view class="name">{{item.name}}</view>
         <view class="meta">{{item.meta}}</view>
@@ -22,21 +27,32 @@
       <text class="tiny muted">已选</text>
     </view>
     <view class="actions">
-      <view class="btn btn-ghost" bindtap="onTap">换一套</view>
-      <view class="btn btn-primary" bindtap="onTap">采用这套</view>
+      <view class="btn btn-ghost" bindtap="next">换一套</view>
+      <view class="btn btn-primary {{adopted ? 'done' : ''}}" bindtap="adopt">{{adopted ? '已采用' : '采用这套'}}</view>
+    </view>
+  </view>
+
+  <view class="card empty" wx:elif="{{!loading}}">
+    <view class="muted small">{{emptyWardrobe ? '衣橱还是空的，先录入几件衣物，再获取今日推荐。' : '今天还没有推荐搭配。'}}</view>
+    <view class="actions">
+      <view class="btn btn-ghost" bindtap="openClothing" wx:if="{{emptyWardrobe}}">录入衣物</view>
+      <view class="btn btn-primary" bindtap="openRecommend">去获取推荐</view>
     </view>
   </view>
 
   <view class="quick">
-    <view class="quick-item" bindtap="onTap">📷 录入衣物</view>
+    <view class="quick-item" bindtap="openClothing">📷 录入衣物</view>
     <view class="quick-item" bindtap="openTryon">🧍 模拟试穿</view>
   </view>
 
   <view class="section">
     <text class="title">最近试穿</text>
-    <text class="more">全部 ›</text>
+    <text class="more" bindtap="openHistory">全部 ›</text>
   </view>
-  <view class="recent">
-    <view class="thumb {{item}}" wx:for="{{recent}}" wx:key="*this"></view>
+  <view class="recent" wx:if="{{recent.length}}">
+    <image class="thumb recent-img" mode="aspectFill" wx:for="{{recent}}" wx:key="*this" src="{{item}}" bindtap="openHistory"/>
+  </view>
+  <view class="card" wx:else>
+    <view class="muted small" bindtap="openTryon">还没有试穿记录，去模拟试穿 ›</view>
   </view>
 </view>

@@ -5,15 +5,19 @@
   background: #FFFFFF; border-radius: 24rpx; padding: 12rpx 20rpx;
   font-size: 24rpx; color: #5E6A62;
 }
+.weather .w-icon { width: 40rpx; height: 40rpx; margin-right: 8rpx; }
 
 .item { display: flex; align-items: center; padding: 14rpx 0; }
 .item .thumb { margin-right: 22rpx; }
+.item .thumb.img { width: 124rpx; height: 124rpx; border-radius: 28rpx; flex: none; }
 .item .name { font-size: 28rpx; font-weight: 500; }
 .item .meta { font-size: 22rpx; color: #7C877F; margin-top: 4rpx; }
 
 .actions { display: flex; margin-top: 24rpx; }
 .actions .btn { flex: 1; height: 80rpx; font-size: 28rpx; }
 .actions .btn:first-child { margin-right: 20rpx; }
+.actions .btn.done { opacity: 0.72; }
+.empty .actions { margin-top: 20rpx; }
 
 .quick { display: flex; margin-top: 24rpx; }
 .quick-item {
@@ -24,3 +28,4 @@
 
 .recent { display: flex; }
 .recent .thumb { width: 144rpx; height: 144rpx; border-radius: 26rpx; margin-right: 16rpx; }
+.recent-img { width: 144rpx; height: 144rpx; border-radius: 26rpx; margin-right: 16rpx; background: #E9F0EA; }

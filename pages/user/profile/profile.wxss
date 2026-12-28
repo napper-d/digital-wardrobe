@@ -1,0 +1,17 @@
+.profile .card { margin-bottom: 22rpx; }
+.profile .head { display: flex; align-items: center; }
+.profile .avatar {
+  width: 128rpx; height: 128rpx; border-radius: 50%; overflow: hidden; margin-right: 24rpx;
+  background: #E7F4EE; display: flex; align-items: center; justify-content: center; flex: none;
+}
+.profile .avatar-img { width: 128rpx; height: 128rpx; }
+.profile .avatar-ph { font-size: 24rpx; color: #176B4C; }
+.profile .line { margin-top: 18rpx; }
+.profile .input { height: 72rpx; font-size: 28rpx; }
+.profile .btn-sm { height: 68rpx; padding: 0 28rpx; font-size: 26rpx; border-radius: 22rpx; flex: none; }
+.profile .chips.wrap { flex-wrap: wrap; }
+.profile .chips.wrap .chip { margin-bottom: 14rpx; }
+.profile .results { margin-top: 8rpx; border-top: 2rpx solid #F0F3F0; }
+.profile .result { min-height: 80rpx; border-bottom: 2rpx solid #F0F3F0; }
+.profile .logout { margin-top: 20rpx; color: #B4402F; }
+.profile .foot { text-align: center; margin-top: 28rpx; }

@@ -1,61 +1,61 @@
-# digital-wardrobe · 数字衣橱
+# digital-wardrobe · 数字衣橱（微信小程序）
 
-微信小程序。管理个人衣橱、按天气与场合推荐搭配、模拟试穿。
+管理个人衣橱、按天气与场合推荐搭配、模拟试穿。页面通过 `utils/request.js` 直接调用后端 `digital-wardrobe-server` 的真实接口，不再使用本地假数据。
 
 设计文档在平级目录：`../design/`（概要设计规约）、`../requirement specification/`（需求与分析规约）。
 
 ## 运行
 
-1. 微信开发者工具 → 导入项目，目录选**本文件夹**（不要再选它的上级目录）
-2. AppID 用 `wx520e42bf30166997`；没有权限时选“不使用 AppID”
-3. 编译后进首页，底部四个 tab 可切换
+1. 启动后端（`../digital-wardrobe-server`）：真实外部服务用 `.\run-local.ps1`，本地演示可用 `.\run-local.ps1 -DevStub`，默认监听 `http://127.0.0.1:8080`。
+2. 微信开发者工具 → 导入项目，目录选**本文件夹**（不要再选它的上级目录）。
+3. AppID 用 `wx520e42bf30166997`；本地联调需在“详情 → 本地设置”勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
+4. 编译后进首页。首次请求会自动 `wx.login` 换取登录令牌并保存在本地。
+
+## 接口地址配置
+
+`utils/config.js`：
+
+- `mode: 'local'`：`wx.request` 直连 `baseUrl`（默认 `http://127.0.0.1:8080`），用于本地联调。
+- `mode: 'cloud'`：`wx.cloud.callContainer` 调用云托管服务，需填写 `cloudEnv` 与 `cloudService`。
+
+令牌失效（`5001/5002`）时请求层会自动重新登录并重试一次。
 
 ## 目录
 
 ```
 app.js / app.json / app.wxss   全局入口、tabBar、样式变量
-pages/user/                    R4：首页、个人信息
-pages/clothing/                R1：衣橱、衣物详情、衣物录入
-pages/recommend/               R3：今日推荐、推荐统计
-pages/tryon/                   R2：模拟试穿、人体档案、我的搭配、试穿历史
+utils/config.js                运行环境配置（本地 / 云托管）
+utils/request.js               请求封装：自动登录、令牌、云托管切换、重试
+utils/api.js                   四个子系统的接口清单
+utils/format.js                日期、天气图标、品类样式等格式化
+utils/cities.js                与后端种子数据一致的 16 个预置城市
+pages/user/                    R4：首页、我的（昵称、头像、常用城市/场合、温度单位、退出登录）
+pages/clothing/                R1：衣橱、衣物详情、衣物录入/编辑（上传、识别建议、标签选择、删除撤销）
+pages/recommend/               R3：今日推荐（天气、场合、换一套、替换单件、采用、拒绝/排除与撤销）、推荐统计
+pages/tryon/                   R2：模拟试穿、人体档案、我的搭配、试穿历史、搭配编辑
 components/                    公共组件
-mock/                          原型阶段假数据，实现阶段替换为接口请求
 ```
 
-## 页面归属
+## 页面与接口
 
-| tab / 入口 | 页面 | 负责 | 状态 |
-|---|---|---|---|
-| 首页 | `pages/user/home/home` | R4 | 有内容，待收敛 |
-| 衣橱 | `pages/clothing/index/index` | R1 | 原型完成：统计、三组筛选、列表、多选与批量删除弹窗 |
-| 推荐 | `pages/recommend/index/index` | R3 | 原型完成：天气与场合、单件替换、换一套、采用和反馈管理 |
-| 我的 | `pages/user/profile/profile` | R4 | 占位 |
-| — | `pages/clothing/detail/detail` | R1 | 原型完成：详情、推荐引用提示、删除确认弹窗、撤销条 |
-| — | `pages/clothing/edit/edit` | R1 | 原型完成：照片、识别建议、四项必填、保存校验 |
-| — | `pages/recommend/stats/stats` | R3 | 原型完成：日期与条件筛选、指标、每日趋势、场合分布和明细 |
-| — | 模拟试穿、人体档案、我的搭配、搭配编辑、试穿历史 | R2 | 已接入本地原型 |
-
-占位页里的 `ph-*` 样式在 `app.wxss`，动手时直接把卡片换成自己的内容，别删页面。
+| 页面 | 说明 |
+|---|---|
+| `pages/user/home/home` | 首页：问候、天气、今日搭配（换一套/采用）、最近试穿、快捷入口 |
+| `pages/user/profile/profile` | 我的：头像上传（人体照片用途）、昵称、常用城市搜索、常用场合、温度单位、恢复默认、退出登录 |
+| `pages/clothing/index/index` | 衣橱：统计、品类/颜色/季节筛选、分页列表、多选批量删除与撤销 |
+| `pages/clothing/detail/detail` | 衣物详情、推荐引用提示、编辑、删除与撤销 |
+| `pages/clothing/edit/edit` | 衣物录入/编辑：照片上传、视觉识别建议（可逐项或全部套用）、必填校验、版本冲突刷新 |
+| `pages/recommend/index/index` | 今日推荐：天气快照/手动天气、场合切换、换一套、替换单件、采用、整套拒绝、单件排除、反馈管理撤销 |
+| `pages/recommend/stats/stats` | 推荐统计：近 7 天/近 30 天/自定义日期、场合与天气筛选、采用率、每日趋势、场合分布、明细 |
+| `pages/tryon/index/index` | 模拟试穿：人体档案入口、当前搭配、更换单品、确认同意后提交并轮询结果 |
+| `pages/tryon/profile/profile` | 人体档案：正面全身照上传、尺寸校验、新建/更新/删除（版本冲突处理） |
+| `pages/tryon/outfits/outfits` | 我的搭配：列表、新建、从今日推荐保存、编辑、去试穿、删除 |
+| `pages/tryon/history/history` | 试穿历史：分页、结果图放大、再次试穿、删除 |
+| `pages/tryon/edit/edit` | 搭配编辑：选单品（上装/外套与下装必选）、命名、保存 |
 
 ## 约定
 
-- 新页面放在 `pages/<自己的域>/` 下，假数据放 `mock/`。
 - 底栏是 `app.json` 的原生 `tabBar`，**不要**在页面里自己画底栏。
 - 样式变量统一在 `app.wxss`，不逐页另起一套配色。
-- 加页面要改 `app.json` 的 `pages`，改完立刻提交，别攒着——这是唯一的全局冲突点。
-- 2.4 的截图从 `main` 的代码截，截图和代码同源。
-
-## 提交
-
-这一阶段不做分支，所有人直接向 `main` 提交：
-
-1. 提交前先 `git pull --rebase`
-2. 开发者工具里编译通过再提交
-3. 只改自己域下的目录，跨域改动先在群里说一声
-4. 提交信息写清楚，例如 `R1: 衣橱页列表与筛选`
-
-## R2 模拟试穿
-
-从首页点击“模拟试穿”，可更换单品、管理人体档案和搭配、查看试穿历史。确认后使用本地插画演示结果，点击“演示生成失败”可测试失败与重试。删除搭配后仍保留历史快照。
-
-页面位于 pages/tryon，状态和示例数据位于 mock/tryon.js。照片只在本次会话内使用，未上传或调用真实生成服务。重新启动后恢复示例数据。
+- 加页面要改 `app.json` 的 `pages`。
+- 试穿页与搭配编辑页之间通过 `getApp().globalData.tryonChoice` 传递当前选择。

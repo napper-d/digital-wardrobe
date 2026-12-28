@@ -1,6 +1,7 @@
 App({
   globalData: {
-    user: { nickname: '小林', city: '杭州', scene: '通勤' }
+    // 试穿页与搭配编辑页之间传递的当前选择
+    tryonChoice: null
   },
   onLaunch() {}
 })

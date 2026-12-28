@@ -125,7 +125,8 @@
             <view class="row"><text class="small grow">{{item.when}} · {{item.scene}} · {{item.sky}}</text><text class="small r-link">{{item.status}}</text></view>
             <view class="row summary-pieces">
               <view class="thumb {{part.tone}}" wx:for="{{item.items}}" wx:for-item="part" wx:key="id">
-                <image class="r-cloth" src="../assets/{{part.icon}}.png" aria-label="{{part.name}}"/>
+                <image wx:if="{{part.thumbnailUrl}}" class="r-cloth" mode="aspectFill" src="{{part.thumbnailUrl}}" aria-label="{{part.name}}"/>
+                <image wx:else class="r-cloth" mode="aspectFit" src="../assets/jeans.png" aria-label="{{part.name}}"/>
               </view>
             </view>
             <view class="tiny r-dim">{{item.list}}</view>

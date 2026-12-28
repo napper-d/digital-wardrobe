@@ -2,9 +2,9 @@
 <view class="card">
 <view class="row bar"><text class="title">正面全身照</text><view class="chip on">{{saved?'已建档':'待建档'}}</view></view>
 <view class="line t-a thumb photo" bindtap="select"><image wx:if="{{photo}}" class="photo" src="{{photo}}" mode="aspectFit"/><text wx:else class="title">＋ 添加照片</text></view>
-<view class="btn btn-ghost" bindtap="select">{{photo?'更换照片':'拍照或从相册选择'}}</view></view>
-<view class="card"><view class="title">拍摄建议</view><view class="body">正对镜头自然站立，让头部和双脚完整入镜。选择光线均匀的纯色背景，避免遮挡身体。</view><view class="small muted">仅用于模拟试穿。本原型在内存中暂存选图，退出后不保留。</view></view>
-<view class="btn btn-primary" bindtap="save">保存档案</view><view wx:if="{{saved}}" class="btn muted" bindtap="remove">删除档案</view>
+<view class="btn btn-ghost" bindtap="select">{{uploading?'上传中…':(photo?'更换照片':'拍照或从相册选择')}}</view></view>
+<view class="card"><view class="title">拍摄建议</view><view class="body">正对镜头自然站立，让头部和双脚完整入镜。选择光线均匀的纯色背景，避免遮挡身体。</view><view class="small muted">仅用于模拟试穿。照片上传后保存在服务端，可随时更换或删除。</view></view>
+<view class="btn btn-primary" bindtap="save">{{saving?'保存中…':'保存档案'}}</view><view wx:if="{{saved}}" class="btn muted" bindtap="remove">删除档案</view>
 <view wx:if="{{dialog}}" class="veil"><view class="card pop">
 <view class="title">{{dialog.title}}</view><view class="body">{{dialog.text}}</view>
 <view class="row actions"><view wx:if="{{dialog.cancel}}" class="btn btn-ghost grow" bindtap="close">{{dialog.cancel}}</view><view class="btn btn-primary grow" bindtap="confirm">{{dialog.ok}}</view></view>
