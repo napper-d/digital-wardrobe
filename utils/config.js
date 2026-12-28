@@ -8,6 +8,6 @@ module.exports = {
   cloudService: 'digital-wardrobe-server',
   requestTimeout: 30000,
   tryOnPollIntervalMs: 1500,
-  // 试穿同步生成最长等待 45 秒：25 秒未返回先显示状态待确认，迟到结果在 45 秒内回填；30 次 × 1.5 秒覆盖完整等待窗口
-  tryOnPollMax: 30
+  // 试穿同步生成最长等待 45 秒：25 秒未返回先显示状态待确认，迟到结果在 45 秒内回填；34 次 × 1.5 秒（约 51 秒）覆盖完整等待窗口与超时落库
+  tryOnPollMax: 34
 }
