@@ -28,19 +28,27 @@
     "list": [
       {
         "pagePath": "pages/user/home/home",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/clothing/index/index",
-        "text": "衣橱"
+        "text": "衣橱",
+        "iconPath": "assets/tabbar/wardrobe.png",
+        "selectedIconPath": "assets/tabbar/wardrobe-active.png"
       },
       {
         "pagePath": "pages/recommend/index/index",
-        "text": "推荐"
+        "text": "推荐",
+        "iconPath": "assets/tabbar/recommend.png",
+        "selectedIconPath": "assets/tabbar/recommend-active.png"
       },
       {
         "pagePath": "pages/user/profile/profile",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-active.png"
       }
     ]
   },

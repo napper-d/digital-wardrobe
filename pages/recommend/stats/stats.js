@@ -71,12 +71,15 @@ Page({
   },
 
   query(filters) {
+    // 只采纳最后一次查询的结果，避免快速切换范围/筛选时旧响应覆盖新结果
+    const seq = (this.querySeq = (this.querySeq || 0) + 1)
     const f = Object.assign({}, filters)
     if (f.range === 7 || f.range === 30) {
       Object.assign(f, last(f.range))
     }
     const q = Object.assign({ view: 'SUMMARY' }, rangeParams(f))
     return api.recommend.stats(q).then(res => {
+      if (seq !== this.querySeq) return
       const totals = {
         total: res.successCount || 0,
         adopted: res.adoptedCount || 0,
@@ -124,6 +127,7 @@ Page({
         applied: [f.scene, f.sky].filter(Boolean).join(' · ')
       })
     }).catch(err => {
+      if (seq !== this.querySeq) return
       this.setData({ error: fmt.errorText(err) || '统计未更新，请稍后重试。', sheet: '' })
     })
   },
@@ -228,12 +232,14 @@ Page({
   },
 
   showRows(k) {
+    const seq = (this.rowsSeq = (this.rowsSeq || 0) + 1)
     const f = this.data.f
     const base = this.detailBase || {}
     const q = Object.assign({ view: 'DETAIL', metric: k }, rangeParams(f))
     if (base.date) q.day = base.date
     if (base.scene) q.occasion = base.scene
     api.recommend.stats(q).then(res => {
+      if (seq !== this.rowsSeq) return
       const rows = (res.rows || []).map(r => {
         const items = (r.originalItems || []).map(it => ({
           id: it.itemId,
@@ -252,7 +258,10 @@ Page({
         }
       })
       this.setData({ sheet: 'detail', selectedMetric: k, rows })
-    }).catch(err => wx.showToast({ title: fmt.errorText(err), icon: 'none' }))
+    }).catch(err => {
+      if (seq !== this.rowsSeq) return
+      wx.showToast({ title: fmt.errorText(err), icon: 'none' })
+    })
   },
 
   close() { this.setData({ sheet: '' }) },
