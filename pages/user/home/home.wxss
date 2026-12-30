@@ -6,6 +6,7 @@
   font-size: 24rpx; color: #5E6A62;
 }
 .weather .w-icon { width: 40rpx; height: 40rpx; margin-right: 8rpx; }
+.weather-city { color: #176B4C; background: #E7F4EE; }
 
 .item { display: flex; align-items: center; padding: 14rpx 0; }
 .item .thumb { margin-right: 22rpx; }

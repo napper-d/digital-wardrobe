@@ -6,6 +6,11 @@
 .cat-num { display: block; font-size: 26rpx; font-weight: 600; }
 .cat-name { display: block; font-size: 20rpx; color: #8A948D; margin-top: 4rpx; }
 
+.missing-hint { display: flex; align-items: center; margin-top: 20rpx; padding: 24rpx 28rpx; background: #FBF3E6; box-shadow: none; }
+.missing-title { font-size: 28rpx; font-weight: 600; color: #864522; }
+.missing-desc { margin-top: 8rpx; color: #8A6A4A; line-height: 1.55; }
+.missing-add { flex: none; margin-left: 20rpx; color: #176B4C; font-size: 26rpx; font-weight: 600; }
+
 .filter { display: flex; align-items: center; margin-top: 20rpx; }
 .filter-label { font-size: 22rpx; color: #8A948D; width: 60rpx; flex: none; }
 .filter .chips { flex: 1; white-space: nowrap; }

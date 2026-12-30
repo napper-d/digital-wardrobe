@@ -21,6 +21,7 @@ Page({
     nickname: '',
     weather: null,
     weatherFailed: false,
+    noCity: false,
     cityName: '',
     occasion: '',
     outfit: [],
@@ -62,9 +63,11 @@ Page({
         tone: fmt.toneOf(it.category)
       })) : []
       const recent = ((history && history.items) || []).slice(0, 4).map(h => h.resultUrl).filter(Boolean)
+      const noCity = !cityId
       this.setData({
         nickname: home.nickname || '朋友',
         cityName: (rec && rec.weather && rec.weather.cityName) || cityNameOf(cityId),
+        noCity,
         occasion: (rec && rec.occasion) || occasion,
         outfit: items,
         hasOutfit: !!rec && items.length > 0,
@@ -88,7 +91,7 @@ Page({
           })
         }).catch(() => this.setData({ weatherFailed: true }))
       }
-      this.setData({ weather: null })
+      this.setData({ weather: null, weatherFailed: false })
       return null
     }).catch(err => {
       this.setData({ loading: false, error: fmt.errorText(err) })

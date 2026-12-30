@@ -53,6 +53,9 @@ Page({
     dialog: null,
     weatherMissing: false,
     noCity: false,
+    emptyReason: '',
+    missingCategories: [],
+    unavailableCategories: [],
     items: [],
     rules: [],
     w: {},
@@ -90,9 +93,14 @@ Page({
       if (!cityId) {
         this.rec = null
         this.noCity = true
+        this.empty = false
+        this.emptyReason = ''
+        this.weatherMissing = false
+        this.missingCategories = []
+        this.unavailableCategories = []
         this.w = {}
         this.occasion = this.pref.defaultOccasion || '日常'
-        this.paint('请先选择城市，获取当地天气。')
+        this.paint('还没有设置常用城市，请先到「我的」设置常用城市。')
         return
       }
       this.noCity = false
@@ -113,6 +121,10 @@ Page({
     }).catch(err => {
       this.setData({ busy: false })
       this.rec = null
+      this.empty = false
+      this.emptyReason = ''
+      this.missingCategories = []
+      this.unavailableCategories = []
       this.weatherMissing = true
       this.weatherSnapshot = null
       this.w = { city: cityNameOf(cityId), manual: false }
@@ -132,6 +144,9 @@ Page({
   setRec(rec, extra) {
     this.rec = rec
     this.empty = false
+    this.emptyReason = ''
+    this.missingCategories = []
+    this.unavailableCategories = []
     this.weatherMissing = false
     this.occasion = rec.occasion || this.occasion || '日常'
     this.rules = this.rules || []
@@ -164,7 +179,10 @@ Page({
       adopted: !!rec && rec.status === '已采用',
       reason: rec ? (rec.reason || '') : '',
       error,
-      empty: !!this.empty
+      empty: !!this.empty,
+      emptyReason: this.emptyReason || '',
+      missingCategories: this.missingCategories || [],
+      unavailableCategories: this.unavailableCategories || []
     }, extra))
   },
 
@@ -200,18 +218,37 @@ Page({
     }).catch(err => {
       this.setData({ busy: false })
       const msg = fmt.errorText(err)
-      const wardrobeField = !!(err && err.data && err.data.field === 'wardrobe')
-      if (this.data.sheet === 'weather') {
-        this.setData({ weatherError: msg })
+      const data = (err && err.data) || {}
+      const reason = data.reason || (data.field === 'wardrobe' ? 'NO_MATCHING_ITEMS' : '')
+      const wardrobeField = data.field === 'wardrobe'
+      if (wardrobeField && !this.rec) {
+        this.empty = true
+        this.emptyReason = reason
+        this.missingCategories = data.missingCategories || []
+        this.unavailableCategories = data.unavailableCategories || []
+      }
+      if (reason === 'WARDROBE_INCOMPLETE' && !this.rec) {
+        this.paint(msg, Object.assign({}, extra, { sheet: '', weatherError: '' }))
         return
       }
-      if (wardrobeField && !this.rec) this.empty = true
+      if (this.data.sheet === 'weather') {
+        const patch = {
+          weatherError: msg,
+          emptyReason: this.emptyReason || '',
+          missingCategories: this.missingCategories || [],
+          unavailableCategories: this.unavailableCategories || []
+        }
+        if (!this.rec) patch.error = msg
+        this.setData(patch)
+        return
+      }
       this.paint(msg, extra)
     })
   },
 
   sceneTap(e) {
-    if (this.data.noCity || this.data.weatherMissing) return this.openWeather()
+    if (this.data.noCity) return this.openProfile()
+    if (this.data.weatherMissing) return this.openWeather()
     const scene = e.currentTarget.dataset.scene
     if (scene === this.occasion && this.data.active) return
     const wInput = this.weatherInputOfRec() || (this.weatherSnapshot ? { source: 'SERVICE', snapshotId: this.weatherSnapshot.snapshotId } : null)
@@ -244,11 +281,14 @@ Page({
   },
 
   retry() {
-    if (this.data.noCity) return this.openWeather()
-    if (this.data.empty) return wx.navigateTo({ url: '/pages/clothing/edit/edit' })
+    if (this.data.noCity) return this.openProfile()
+    if (this.data.emptyReason === 'WARDROBE_INCOMPLETE') return this.openClothing()
+    if (this.data.emptyReason === 'ALL_COMBINATIONS_REJECTED') return this.manage()
+    if (this.data.emptyReason === 'NO_MATCHING_ITEMS') return this.openWeather()
+    if (this.data.empty) return this.openClothing()
     if (this.data.weatherMissing) return this.openWeather()
     const cityId = this.pref && this.pref.defaultCityId
-    if (!cityId) return this.openWeather()
+    if (!cityId) return this.openProfile()
     this.occasion = this.occasion || '日常'
     this.fetchAndGenerate(cityId, this.occasion)
   },
@@ -395,6 +435,7 @@ Page({
   },
 
   openWeather() {
+    if (this.data.noCity) return this.openProfile()
     const w = this.w || {}
     const prefCity = this.pref && this.pref.defaultCityId
     const cityId = w.city ? (CITIES.find(c => c.name === w.city) || {}).cityId : prefCity
@@ -522,6 +563,13 @@ Page({
       this.weatherSnapshot = w
       return this.generate(this.occasion || '日常', { source: 'SERVICE', snapshotId: w.snapshotId }, { sheet: '', dialog: null, weatherError: '' }, cityId)
     }).catch(() => this.setData({ weatherError: '天气不可用，请改为手动设置。' }))
+  },
+
+  openProfile() { wx.switchTab({ url: '/pages/user/profile/profile' }) },
+
+  openClothing() {
+    this.close()
+    wx.switchTab({ url: '/pages/clothing/index/index' })
   },
 
   addClothing() {

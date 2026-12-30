@@ -19,7 +19,10 @@ Page({
     showUndo: false,
     undoText: '',
     undoIds: [],
-    emptyWardrobe: false
+    emptyWardrobe: false,
+    missingCategories: [],
+    missingTitle: '',
+    missingDesc: ''
   },
 
   onShow() {
@@ -69,12 +72,21 @@ Page({
   loadStats() {
     return api.clothing.stats().then(stats => {
       const by = stats.byCategory || []
+      const total = stats.total || 0
+      const present = {}
+      by.forEach(c => { if (c.count > 0) present[c.category] = true })
+      const missing = ['上装', '下装', '鞋履'].filter(c => !present[c])
       this.setData({
         stats: {
-          total: stats.total || 0,
+          total,
           categories: by.filter(c => c.count > 0).map(c => ({ name: c.category, count: c.count }))
         },
-        emptyWardrobe: (stats.total || 0) === 0
+        emptyWardrobe: total === 0,
+        missingCategories: missing,
+        missingTitle: total === 0 ? '衣橱还没有衣物' : '衣橱还缺：' + missing.join('、'),
+        missingDesc: total === 0
+          ? '至少需要上装、下装和鞋履各一件才能生成搭配，先录入第一件吧。'
+          : '一套完整搭配需要上装、下装和鞋履各一件，补齐后才能生成推荐。'
       })
     }).catch(err => fmt.toast(fmt.errorText(err)))
   },

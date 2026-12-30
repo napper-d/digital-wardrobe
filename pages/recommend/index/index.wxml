@@ -5,7 +5,7 @@
       <view class="row city">{{w.city||'选择城市'}}<image class="r-icon drop" src="../assets/down.png"/></view>
       <view class="small sub">{{date}}</view>
     </view>
-    <view class="weather-info r-link" wx:if="{{noCity}}">手动选择城市</view>
+    <view class="weather-info r-link" wx:if="{{noCity}}">去「我的」设置城市</view>
     <view class="weather-info" wx:elif="{{weatherMissing}}"><view>天气获取失败</view><view class="tiny r-link">重试或手动设置</view></view>
     <view class="weather-info" wx:else>
       <view class="conditions"><text class="sky">{{w.sky}}</text><text class="small">最低 </text><text class="degrees">{{w.temp}}°</text></view>
@@ -52,9 +52,16 @@
   </view>
   <view class="card r-empty" wx:else>
     <image class="r-state-icon" src="../assets/idea.png"/>
-    <view class="title">暂时没有可用搭配</view>
+    <view class="title">{{noCity ? '还没有设置常用城市' : emptyReason === 'WARDROBE_INCOMPLETE' ? '衣橱还缺必备品类' : emptyReason === 'NO_MATCHING_ITEMS' ? '当前天气下没有合适搭配' : emptyReason === 'ALL_COMBINATIONS_REJECTED' ? '搭配都已被拒绝' : '暂时没有可用搭配'}}</view>
     <view class="small r-dim">{{error}}</view>
-    <view class="btn btn-primary" bindtap="retry" aria-role="button">{{noCity?'选择城市':empty?'录入衣物':weatherMissing?'设置天气':'重新推荐'}}</view>
+    <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:if="{{noCity}}">去「我的」设置</view>
+    <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:elif="{{empty && emptyReason === 'WARDROBE_INCOMPLETE'}}">去衣橱补充</view>
+    <view class="row r-actions" wx:elif="{{empty && emptyReason === 'NO_MATCHING_ITEMS'}}">
+      <view class="btn btn-ghost" bindtap="openClothing" aria-role="button">去衣橱补充</view>
+      <view class="btn btn-primary" bindtap="openWeather" aria-role="button">调整天气</view>
+    </view>
+    <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:elif="{{empty && emptyReason === 'ALL_COMBINATIONS_REJECTED'}}">打开反馈管理</view>
+    <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:else>{{empty?'录入衣物':weatherMissing?'设置天气':'重新推荐'}}</view>
   </view>
   <view class="row foot">
     <view wx:if="{{active}}" bindtap="reject" aria-role="button" class="hit" hover-class="r-pressed"><image src="../assets/dislike.png" class="r-icon"/>不喜欢这套</view>

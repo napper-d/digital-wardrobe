@@ -14,6 +14,14 @@
     </view>
   </view>
 
+  <view class="card missing-hint" wx:if="{{missingCategories.length}}">
+    <view class="grow">
+      <view class="missing-title">{{missingTitle}}</view>
+      <view class="tiny missing-desc">{{missingDesc}}</view>
+    </view>
+    <view class="missing-add" bindtap="addClothing">去补充 ›</view>
+  </view>
+
   <view class="filter" wx:for="{{filters}}" wx:key="key" wx:for-item="group">
     <text class="filter-label">{{group.name}}</text>
     <scroll-view class="chips" scroll-x>
