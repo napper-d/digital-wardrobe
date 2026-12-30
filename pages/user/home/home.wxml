@@ -4,10 +4,7 @@
       <view class="hello">{{greeting}}，{{nickname}}</view>
       <view class="small muted">今天想穿得轻松一点，还是正式一点？</view>
     </view>
-    <view class="weather weather-city" bindtap="openProfile" wx:if="{{noCity}}">
-      <text>未设置城市 · 去「我的」设置 ›</text>
-    </view>
-    <view class="weather" bindtap="openRecommend" wx:elif="{{weather}}">
+    <view class="weather" bindtap="openRecommend" wx:if="{{weather}}">
       <image class="w-icon" src="/pages/recommend/assets/{{weather.icon}}.png" mode="aspectFit"/>
       <text>{{weather.temp}}° {{weather.sky}}</text>
     </view>

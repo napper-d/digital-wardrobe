@@ -104,6 +104,7 @@ Page({
         return
       }
       this.noCity = false
+      this.rec = null
       this.cityId = cityId
       this.occasion = this.pref.defaultOccasion || '日常'
       return this.fetchAndGenerate(cityId, this.occasion)
@@ -117,6 +118,15 @@ Page({
       this.weatherSnapshot = w
       this.currentCityId = cityId
       this.weatherMissing = false
+      // 生成推荐失败时也要显示已获取到的天气，不能停留在“选择城市”
+      this.w = {
+        city: w.cityName || cityNameOf(cityId),
+        temp: fmt.fmtTemp(w.minTempC),
+        sky: w.phenomenon,
+        icon: fmt.phenomenonIcon(w.phenomenon),
+        manual: w.source === 'MANUAL',
+        stamp: fmt.fmtTime(w.dataAt) || fmt.fmtTime(new Date().toISOString())
+      }
       return this.generate(occasion, { source: 'SERVICE', snapshotId: w.snapshotId }, { dialog: null, sheet: '' }, cityId)
     }).catch(err => {
       this.setData({ busy: false })
