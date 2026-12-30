@@ -30,7 +30,6 @@ Page({
     recId: 0,
     expectedIds: [],
     emptyWardrobe: false,
-    recent: [],
     loading: true,
     error: ''
   },
@@ -47,9 +46,8 @@ Page({
     this.setData({ greeting: greeting(), error: '' })
     const homeP = api.user.home().catch(() => ({}))
     const currentP = api.recommend.current('READ').catch(() => ({ current: null, activeRules: [] }))
-    const historyP = api.tryon.history(0).catch(() => ({ items: [] }))
     const statsP = api.clothing.stats().catch(() => ({ total: 0 }))
-    return Promise.all([homeP, currentP, historyP, statsP]).then(([home, current, history, stats]) => {
+    return Promise.all([homeP, currentP, statsP]).then(([home, current, stats]) => {
       const cityId = home.defaultCityId || ''
       const occasion = home.defaultOccasion || ''
       // 无常用城市时忽略历史 current 推荐，避免恢复默认后仍展示旧城市/旧搭配
@@ -63,7 +61,6 @@ Page({
         icon: fmt.assetIcon(it.category),
         tone: fmt.toneOf(it.category)
       })) : []
-      const recent = ((history && history.items) || []).slice(0, 4).map(h => h.resultUrl).filter(Boolean)
       const noCity = !cityId
       this.setData({
         nickname: home.nickname || '朋友',
@@ -75,7 +72,6 @@ Page({
         adopted: !!rec && rec.status === '已采用',
         recId: rec ? rec.recommendationId : 0,
         expectedIds: items.map(i => i.id),
-        recent,
         emptyWardrobe: (stats && stats.total === 0),
         loading: false
       })
@@ -128,6 +124,5 @@ Page({
   openRecommend() { wx.switchTab({ url: '/pages/recommend/index/index' }) },
   openClothing() { wx.navigateTo({ url: '/pages/clothing/edit/edit' }) },
   openTryon() { wx.navigateTo({ url: '/pages/tryon/index/index' }) },
-  openHistory() { wx.navigateTo({ url: '/pages/tryon/history/history' }) },
   openProfile() { wx.switchTab({ url: '/pages/user/profile/profile' }) }
 })

@@ -42,15 +42,4 @@
       <view class="btn btn-primary" bindtap="openRecommend" wx:else>去获取推荐</view>
     </view>
   </view>
-
-  <view class="section">
-    <text class="title">最近试穿</text>
-    <text class="more" bindtap="openHistory">全部 ›</text>
-  </view>
-  <view class="recent" wx:if="{{recent.length}}">
-    <image class="thumb recent-img" mode="aspectFill" wx:for="{{recent}}" wx:key="*this" src="{{item}}" bindtap="openHistory"/>
-  </view>
-  <view class="card" wx:else>
-    <view class="muted small" bindtap="openTryon">还没有试穿记录，去模拟试穿 ›</view>
-  </view>
 </view>

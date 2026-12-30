@@ -18,7 +18,3 @@
 .actions .btn + .btn { margin-left: 20rpx; }
 .actions .btn.done { opacity: 0.72; }
 .empty .actions { margin-top: 20rpx; }
-
-.recent { display: flex; }
-.recent .thumb { width: 144rpx; height: 144rpx; border-radius: 26rpx; margin-right: 16rpx; }
-.recent-img { width: 144rpx; height: 144rpx; border-radius: 26rpx; margin-right: 16rpx; background: #E9F0EA; }
