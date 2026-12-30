@@ -52,7 +52,8 @@ Page({
     return Promise.all([homeP, currentP, historyP, statsP]).then(([home, current, history, stats]) => {
       const cityId = home.defaultCityId || ''
       const occasion = home.defaultOccasion || ''
-      const rec = current.current || null
+      // 无常用城市时忽略历史 current 推荐，避免恢复默认后仍展示旧城市/旧搭配
+      const rec = cityId ? (current.current || null) : null
       const items = rec ? (rec.items || []).map(it => ({
         id: it.itemId,
         name: it.itemLabel,

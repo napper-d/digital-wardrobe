@@ -82,13 +82,6 @@ Page({
     ]).then(([pref, cur]) => {
       this.pref = pref || {}
       this.rules = ((cur && cur.activeRules) || []).map(r => ruleVM(r))
-      const rec = cur && cur.current
-      if (rec) {
-        this.occasion = rec.occasion || '日常'
-        this.noCity = false
-        this.setRec(rec)
-        return
-      }
       const cityId = this.pref.defaultCityId
       if (!cityId) {
         this.rec = null
@@ -99,8 +92,17 @@ Page({
         this.missingCategories = []
         this.unavailableCategories = []
         this.w = {}
+        this.weatherSnapshot = null
+        this.currentCityId = ''
         this.occasion = this.pref.defaultOccasion || '日常'
         this.paint('还没有设置常用城市，请先到「我的」设置常用城市。')
+        return
+      }
+      const rec = cur && cur.current
+      if (rec) {
+        this.occasion = rec.occasion || '日常'
+        this.noCity = false
+        this.setRec(rec)
         return
       }
       this.noCity = false

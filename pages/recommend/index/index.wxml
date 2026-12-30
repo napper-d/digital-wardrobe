@@ -1,6 +1,6 @@
 <view class="container r3">
   <view class="card weather row" bindtap="openWeather" aria-role="button" hover-class="r-pressed" aria-label="切换城市或设置天气">
-    <image class="weather-img" wx:if="{{!weatherMissing && !noCity}}" src="../assets/{{w.icon}}.png" aria-hidden="true"/>
+    <image class="weather-img" wx:if="{{!weatherMissing && !noCity && w.icon}}" src="../assets/{{w.icon}}.png" aria-hidden="true"/>
     <view class="grow">
       <view class="row city">{{w.city||'选择城市'}}<image class="r-icon drop" src="../assets/down.png"/></view>
       <view class="small sub">{{date}}</view>
