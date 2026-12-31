@@ -1,6 +1,7 @@
 const api = require('../../../utils/api')
 const fmt = require('../../../utils/format')
 const config = require('../../../utils/config')
+const shared = require('../shared')
 
 // 未结束的试穿任务编号：离开页面后重新进入时继续查询原任务，不重复提交
 const PENDING_KEY = 'tryonPendingRecordId'
@@ -8,7 +9,7 @@ const PENDING_KEY = 'tryonPendingRecordId'
 function app() { return getApp() }
 
 Page({
-  ...require('../shared'),
+  ...shared,
   data: {
     busy: false,
     profilePhoto: '',

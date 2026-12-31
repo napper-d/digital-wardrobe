@@ -1,10 +1,11 @@
 const api = require('../../../utils/api')
 const fmt = require('../../../utils/format')
+const shared = require('../shared')
 
 function app() { return getApp() }
 
 Page({
-  ...require('../shared'),
+  ...shared,
   data: { rows: [], zoom: '', dialog: null, nextCursor: 0, loading: false },
 
   onShow() {

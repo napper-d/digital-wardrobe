@@ -1,8 +1,9 @@
 const api = require('../../../utils/api')
 const fmt = require('../../../utils/format')
+const shared = require('../shared')
 
 Page({
-  ...require('../shared'),
+  ...shared,
   data: { photo: '', saved: false, uploading: false, saving: false, dialog: null },
 
   onShow() {
