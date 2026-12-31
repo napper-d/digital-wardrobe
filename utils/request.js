@@ -109,7 +109,8 @@ function rawRequest(opts) {
         method,
         header: Object.assign({}, header, { 'X-WX-SERVICE': config.cloudService }),
         data: payload,
-        timeout: config.requestTimeout,
+        // 微信云托管 callContainer 超时上限为 15 秒，超过会被忽略/报错
+        timeout: Math.min(config.requestTimeout, 15000),
         success: res => onSuccess(res.statusCode, res.data),
         fail: err => reject(networkError(err))
       })
@@ -197,8 +198,58 @@ function readBase64(filePath) {
   })
 }
 
+/**
+ * multipart 上传文件：用于云托管模式下通过公网域名调用后端的 /clothing/photo/upload。
+ */
+function upload(opts) {
+  const auth = opts.auth !== false
+  const retry = opts.retry !== false
+  const send = token => new Promise((resolve, reject) => {
+    const header = {}
+    if (token) header.Authorization = 'Bearer ' + token
+    wx.uploadFile({
+      url: opts.url,
+      filePath: opts.filePath,
+      name: opts.name || 'file',
+      formData: opts.formData || {},
+      header,
+      timeout: opts.timeout || config.requestTimeout,
+      success: res => {
+        let body = res.data
+        if (typeof body === 'string') {
+          try { body = JSON.parse(body) } catch (e) { /* 非 JSON 响应 */ }
+        }
+        if (res.statusCode >= 200 && res.statusCode < 300 && body && typeof body === 'object' && body.code !== undefined) {
+          resolve(body)
+        } else {
+          const err = new Error((body && body.msg) || ('上传失败（' + res.statusCode + '）'))
+          err.code = body && body.code
+          err.statusCode = res.statusCode
+          err.data = body && body.data
+          reject(err)
+        }
+      },
+      fail: err => reject(networkError(err))
+    })
+  })
+  return ensureToken(auth)
+    .then(send)
+    .then(body => {
+      if (body.code === 1) return body.data
+      if (auth && retry && (body.code === 5001 || body.code === 5002)) {
+        clearAuth()
+        return login().then(() => upload(Object.assign({}, opts, { retry: false })))
+      }
+      const err = new Error(body.msg || '上传失败')
+      err.code = body.code
+      err.data = body.data
+      throw err
+    })
+}
+
 module.exports = {
   request,
+  upload,
   login,
   clearAuth,
   getToken,

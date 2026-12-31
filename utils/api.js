@@ -1,4 +1,5 @@
-const { request, readBase64 } = require('./request')
+const { request, upload, readBase64 } = require('./request')
+const config = require('./config')
 const fmt = require('./format')
 
 // ==================== 用户 ====================
@@ -18,11 +19,26 @@ const user = {
 
 // ==================== 衣物 ====================
 const clothing = {
-  uploadPhoto: (filePath, purpose) => readBase64(filePath).then(base64 => request({
-    url: '/clothing/photo/upload',
-    method: 'POST',
-    data: { purpose, fileName: fmt.guessFileName(filePath, base64), contentBase64: base64 }
-  })),
+  uploadPhoto: (filePath, purpose) => {
+    if (config.mode === 'cloud') {
+      const base = String(config.publicBaseUrl || '').replace(/\/+$/, '')
+      if (!base) {
+        return Promise.reject(new Error('云托管模式需在 utils/config.js 配置 publicBaseUrl（云托管公网域名或自定义域名），用于上传照片'))
+      }
+      return upload({
+        url: base + '/clothing/photo/upload',
+        filePath,
+        name: 'file',
+        formData: { purpose, fileName: fmt.guessFileName(filePath, '') },
+        timeout: 60000
+      })
+    }
+    return readBase64(filePath).then(base64 => request({
+      url: '/clothing/photo/upload',
+      method: 'POST',
+      data: { purpose, fileName: fmt.guessFileName(filePath, base64), contentBase64: base64 }
+    }))
+  },
   recognize: photoId => request({ url: '/clothing/recognize', method: 'POST', data: { photoId } }),
   list: filters => request({ url: '/clothing/list', data: filters || {} }),
   detail: itemId => request({ url: '/clothing/detail', data: { itemId } }),
