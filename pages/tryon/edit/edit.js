@@ -91,11 +91,13 @@ Page({
     if (this.data.saving) return
     const { id, mode, ids } = this.data
     const selected = (this.allOptions || []).filter(o => ids.indexOf(o.id) >= 0)
-    const hasTop = selected.some(o => o.category === '上装' || o.category === '外套')
-    const hasBottom = selected.some(o => o.category === '下装')
+    const hasUpper = selected.some(o => o.category === '上装' || o.category === '外套')
+    const hasBottom = selected.some(o => o.category === '裤装' || o.category === '裙装')
+    const hasOnePiece = selected.some(o => o.category === '连体装' || o.category === '套装与专用服装')
+    const complete = hasOnePiece || (hasUpper && hasBottom)
     if (mode === 'pick') {
-      if (!hasTop || !hasBottom) {
-        return this.ask('搭配还不完整', '请至少选择一件上装（或外套）和一件下装，外套可选。')
+      if (!complete) {
+        return this.ask('搭配还不完整', '请至少选择一件连体装（或套装与专用服装），或一件上装（或外套）搭配裤装/裙装。')
       }
       app().globalData.tryonChoice = {
         name: '自由搭配',
@@ -108,8 +110,8 @@ Page({
     const name = (this.data.name || '').trim()
     if (!name) return this.ask('请填写搭配名称', '输入一个方便查找的名称，已选单品将保留。')
     if (name.length > 20) return this.ask('搭配名称过长', '名称不能超过 20 个字。')
-    if (!hasTop || !hasBottom) {
-      return this.ask('搭配还不完整', '请至少选择一件上装（或外套）和一件下装，外套可选。')
+    if (!complete) {
+      return this.ask('搭配还不完整', '请至少选择一件连体装（或套装与专用服装），或一件上装（或外套）搭配裤装/裙装。')
     }
     this.setData({ saving: true })
     let p

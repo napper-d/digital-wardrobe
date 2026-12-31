@@ -74,8 +74,22 @@ Page({
       const by = stats.byCategory || []
       const total = stats.total || 0
       const present = {}
-      by.forEach(c => { if (c.count > 0) present[c.category] = true })
-      const missing = ['上装', '下装', '鞋履'].filter(c => !present[c])
+      by.forEach(c => { if (c.count > 0) present[c.category] = c.count })
+      const hasTop = (present['上装'] || 0) > 0
+      const hasBottom = (present['裤装'] || 0) > 0 || (present['裙装'] || 0) > 0
+      const hasDress = (present['连体装'] || 0) > 0
+      const hasShoes = (present['鞋履'] || 0) > 0
+      const separatesOk = hasTop && hasBottom
+      const complete = hasShoes && (separatesOk || hasDress)
+      // 基本搭配：上装 + 裤装/裙装 + 鞋履，或 连体装 + 鞋履；外套可选
+      const missing = []
+      if (!complete) {
+        if (!hasShoes) missing.push('鞋履')
+        if (!separatesOk && !hasDress) {
+          if (!hasTop) missing.push('上装')
+          if (!hasBottom) missing.push('裤装/裙装')
+        }
+      }
       this.setData({
         stats: {
           total,
@@ -85,8 +99,8 @@ Page({
         missingCategories: missing,
         missingTitle: total === 0 ? '衣橱还没有衣物' : '衣橱还缺：' + missing.join('、'),
         missingDesc: total === 0
-          ? '至少需要上装、下装和鞋履各一件才能生成搭配，先录入第一件吧。'
-          : '一套完整搭配需要上装、下装和鞋履各一件，补齐后才能生成推荐。'
+          ? '录入上装、裤装或裙装、连体装和鞋履后即可生成搭配，先录入第一件吧。'
+          : '一套基本搭配需要上装搭配裤装或裙装、或连体装，再加鞋履；补齐后即可生成推荐。'
       })
     }).catch(err => fmt.toast(fmt.errorText(err)))
   },

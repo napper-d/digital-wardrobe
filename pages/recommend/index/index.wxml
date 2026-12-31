@@ -5,7 +5,7 @@
       <view class="row city">{{w.city||'选择城市'}}<image class="r-icon drop" src="../assets/down.png"/></view>
       <view class="small sub">{{date}}</view>
     </view>
-    <view class="weather-info r-link" wx:if="{{noCity}}">去「我的」设置城市</view>
+    <view class="weather-info r-link" wx:if="{{noCity}}">{{locating ? '获取位置中…' : '选择城市'}}</view>
     <view class="weather-info" wx:elif="{{weatherMissing}}"><view>天气获取失败</view><view class="tiny r-link">重试或手动设置</view></view>
     <view class="weather-info" wx:else>
       <view class="conditions"><text class="sky">{{w.sky}}</text><text class="small">最低 </text><text class="degrees">{{w.temp}}°</text></view>
@@ -54,7 +54,10 @@
     <image class="r-state-icon" src="../assets/idea.png"/>
     <view class="title">{{noCity ? '还没有设置常用城市' : emptyReason === 'WARDROBE_INCOMPLETE' ? '衣橱还缺必备品类' : emptyReason === 'NO_MATCHING_ITEMS' ? '当前天气下没有合适搭配' : emptyReason === 'ALL_COMBINATIONS_REJECTED' ? '搭配都已被拒绝' : '暂时没有可用搭配'}}</view>
     <view class="small r-dim">{{error}}</view>
-    <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:if="{{noCity}}">去「我的」设置</view>
+    <block wx:if="{{noCity}}">
+      <view class="btn btn-primary" bindtap="openCityPicker" aria-role="button">手动选择城市</view>
+      <view class="btn btn-ghost" bindtap="startLocate" aria-role="button" wx:if="{{!locating}}">{{locateFailed ? '重新定位' : '使用当前位置'}}</view>
+    </block>
     <view class="btn btn-primary" bindtap="retry" aria-role="button" wx:elif="{{empty && emptyReason === 'WARDROBE_INCOMPLETE'}}">去衣橱补充</view>
     <view class="row r-actions" wx:elif="{{empty && emptyReason === 'NO_MATCHING_ITEMS'}}">
       <view class="btn btn-ghost" bindtap="openClothing" aria-role="button">去衣橱补充</view>
@@ -71,11 +74,23 @@
   <view class="r-mask" wx:if="{{sheet && !dialog}}" bindtap="close" catchtouchmove="noop">
     <view class="r-sheet" catchtap="noop">
       <view class="row r-head">
-        <text class="grow">{{sheet==='weather'?'城市与天气':sheet==='manage'?'反馈管理':'更换单件'}}</text>
+        <text class="grow">{{sheet==='city'?'选择常用城市':sheet==='weather'?'城市与天气':sheet==='manage'?'反馈管理':'更换单件'}}</text>
         <view class="hit r-x" aria-role="button" aria-label="关闭" bindtap="close"><image src="../assets/close.png" class="r-icon"/></view>
       </view>
       <scroll-view scroll-y class="r-scroll {{sheet==='manage'&&rules.length>5?'r-long':''}}">
-        <block wx:if="{{sheet==='weather'}}">
+        <block wx:if="{{sheet==='city'}}">
+          <view class="small r-dim">定位失败或不想使用定位时，可搜索或从下方选择常用城市。选定后会保存为常用城市并继续获取推荐。</view>
+          <view class="row r-field">
+            <input class="grow" value="{{cityKeyword}}" placeholder="输入城市名搜索，例如 杭州" bindinput="onCityInput" confirm-type="search" bindconfirm="searchCity" aria-label="搜索城市"/>
+            <view class="hit r-link" aria-role="button" bindtap="searchCity">{{citySearching ? '搜索中' : '搜索'}}</view>
+          </view>
+          <view class="row piece alternative" wx:for="{{cityOptions}}" wx:key="cityId" aria-role="button" data-id="{{item.cityId}}" data-name="{{item.name}}" bindtap="pickCity" hover-class="r-pressed">
+            <view class="grow"><view class="r-name">{{item.name}}</view><view class="tiny sub" wx:if="{{item.adm1 || item.country}}">{{item.adm1}} {{item.country}}</view></view>
+            <text class="r-link">选择</text>
+          </view>
+          <view class="small r-dim" wx:if="{{!cityOptions.length && !citySearching}}">没有找到匹配的城市，换个关键词试试。</view>
+        </block>
+        <block wx:elif="{{sheet==='weather'}}">
           <picker mode="selector" range="{{cities}}" value="{{form.cityIndex}}" bindchange="cityChange">
             <view class="row r-field"><text class="grow">城市</text>{{form.city}}<image src="../assets/down.png" class="r-icon"/></view>
           </picker>

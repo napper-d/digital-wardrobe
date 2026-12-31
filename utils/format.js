@@ -65,20 +65,28 @@ function phenomenonIcon(p) {
   return 'cloud'
 }
 
-const TONE_BY_CATEGORY = { '外套': 't-a', '上装': 't-b', '下装': 't-c', '鞋履': 't-d', '配饰': 't-a' }
+const TONE_BY_CATEGORY = {
+  '外套': 't-a', '上装': 't-b', '裤装': 't-c', '裙装': 't-c', '连体装': 't-c',
+  '套装与专用服装': 't-b', '家居服': 't-b', '鞋履': 't-d', '配饰': 't-a', '其他': 't-a'
+}
 
 function toneOf(category) {
   return TONE_BY_CATEGORY[category] || 't-a'
 }
 
-const ICON_BY_CATEGORY = { '外套': 'coat', '上装': 'knit', '下装': 'jeans', '鞋履': 'sneakers', '配饰': 'coat' }
+const ICON_BY_CATEGORY = {
+  '外套': 'coat', '上装': 'knit', '裤装': 'jeans', '裙装': 'jeans', '连体装': 'knit',
+  '套装与专用服装': 'jacket', '家居服': 'knit', '鞋履': 'sneakers', '配饰': 'coat', '其他': 'idea'
+}
 
 function assetIcon(category) {
   return ICON_BY_CATEGORY[category] || 'idea'
 }
 
+const SLOT_CATEGORIES = ['外套', '上装', '裤装', '裙装', '连体装', '套装与专用服装', '家居服', '鞋履', '配饰', '其他']
+
 function slotOf(category) {
-  return ['外套', '上装', '下装', '鞋履', '配饰'].indexOf(category) >= 0 ? category : ''
+  return SLOT_CATEGORIES.indexOf(category) >= 0 ? category : ''
 }
 
 function uuid() {

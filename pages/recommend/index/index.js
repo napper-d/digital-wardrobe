@@ -53,6 +53,11 @@ Page({
     dialog: null,
     weatherMissing: false,
     noCity: false,
+    locating: false,
+    locateFailed: false,
+    cityKeyword: '',
+    cityOptions: [],
+    citySearching: false,
     emptyReason: '',
     missingCategories: [],
     unavailableCategories: [],
@@ -86,6 +91,8 @@ Page({
       if (!cityId) {
         this.rec = null
         this.noCity = true
+        this.locating = false
+        this.locateFailed = false
         this.empty = false
         this.emptyReason = ''
         this.weatherMissing = false
@@ -95,17 +102,22 @@ Page({
         this.weatherSnapshot = null
         this.currentCityId = ''
         this.occasion = this.pref.defaultOccasion || '日常'
-        this.paint('还没有设置常用城市，请先到「我的」设置常用城市。')
+        this.paint('')
+        this.startLocate()
         return
       }
       const rec = cur && cur.current
       if (rec) {
         this.occasion = rec.occasion || '日常'
         this.noCity = false
+        this.locating = false
+        this.locateFailed = false
         this.setRec(rec)
         return
       }
       this.noCity = false
+      this.locating = false
+      this.locateFailed = false
       this.rec = null
       this.cityId = cityId
       this.occasion = this.pref.defaultOccasion || '日常'
@@ -143,6 +155,129 @@ Page({
       const msg = err && err.code === 4301 ? '天气暂时不可用，请重试或手动设置本次天气。' : fmt.errorText(err)
       this.paint(msg)
     })
+  },
+
+  /**
+   * 无常用城市时在用户发起推荐后尝试定位：坐标只用于本次解析，不保存、不写日志；
+   * 确认解析出的城市后才保存常用城市并继续获取天气与推荐；拒绝、失败或超时转手动选择城市。
+   */
+  startLocate() {
+    if (this.locating) return
+    this.locating = true
+    this.locateFailed = false
+    this.noCity = true
+    this.rec = null
+    this.empty = false
+    this.emptyReason = ''
+    this.weatherMissing = false
+    this.missingCategories = []
+    this.unavailableCategories = []
+    this.weatherSnapshot = null
+    this.currentCityId = ''
+    this.w = {}
+    this.occasion = (this.pref && this.pref.defaultOccasion) || this.occasion || '日常'
+    this.paint('正在通过定位获取城市…')
+    const seq = (this.locateSeq = (this.locateSeq || 0) + 1)
+    let timer = null
+    const fail = () => {
+      if (seq !== this.locateSeq) return
+      this.locating = false
+      this.locateFailed = true
+      this.noCity = true
+      this.paint('无法获取位置，请手动选择城市。')
+    }
+    const locate = new Promise(resolve => {
+      wx.getLocation({
+        type: 'gcj02',
+        success: res => resolve({ latitude: res.latitude, longitude: res.longitude }),
+        fail: err => resolve({ error: err })
+      })
+    })
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => resolve({ timeout: true }), 8000)
+    })
+    Promise.race([locate, timeout]).then(pos => {
+      if (timer) clearTimeout(timer)
+      if (seq !== this.locateSeq || !this.locating) return
+      if (!pos || pos.timeout || pos.error || typeof pos.latitude !== 'number' || typeof pos.longitude !== 'number') {
+        fail()
+        return
+      }
+      return api.user.resolveCity(pos.latitude, pos.longitude).then(city => {
+        if (seq !== this.locateSeq || !this.locating) return
+        if (!city || !city.cityId) {
+          fail()
+          return
+        }
+        return api.user.updatePreference({ defaultCityId: city.cityId }).then(pref => {
+          if (seq !== this.locateSeq || !this.locating) return
+          this.locating = false
+          this.locateFailed = false
+          this.noCity = false
+          const savedCityId = (pref && pref.defaultCityId) || city.cityId
+          this.pref = Object.assign({}, this.pref || {}, pref || {}, {
+            defaultCityId: savedCityId,
+            cityName: (pref && pref.cityName) || city.name || ''
+          })
+          this.occasion = this.pref.defaultOccasion || this.occasion || '日常'
+          this.paint('', { sheet: '', dialog: null })
+          return this.fetchAndGenerate(savedCityId, this.occasion)
+        }).catch(() => fail())
+      }).catch(() => fail())
+    }).catch(() => fail())
+  },
+
+  openCityPicker() {
+    this.locateSeq = (this.locateSeq || 0) + 1
+    this.locating = false
+    this.setData({
+      sheet: 'city',
+      dialog: null,
+      locating: false,
+      cityKeyword: '',
+      citySearching: false,
+      cityOptions: CITIES.map(c => ({ cityId: c.cityId, name: c.name, adm1: '', country: '' }))
+    })
+  },
+
+  onCityInput(e) {
+    this.setData({ cityKeyword: e.detail.value })
+  },
+
+  searchCity() {
+    const keyword = (this.data.cityKeyword || '').trim()
+    if (!keyword) {
+      return this.setData({ cityOptions: CITIES.map(c => ({ cityId: c.cityId, name: c.name, adm1: '', country: '' })) })
+    }
+    this.setData({ citySearching: true })
+    return api.user.searchCity(keyword).then(list => {
+      this.setData({
+        citySearching: false,
+        cityOptions: (list || []).map(c => ({ cityId: c.cityId, name: c.name, adm1: c.adm1 || '', country: c.country || '' }))
+      })
+    }).catch(err => {
+      this.setData({ citySearching: false })
+      say(fmt.errorText(err))
+    })
+  },
+
+  pickCity(e) {
+    const cityId = e.currentTarget.dataset.id
+    const name = e.currentTarget.dataset.name || ''
+    if (!cityId) return
+    return api.user.updatePreference({ defaultCityId: cityId }).then(pref => {
+      this.locateSeq = (this.locateSeq || 0) + 1
+      this.locating = false
+      this.locateFailed = false
+      this.noCity = false
+      this.pref = Object.assign({}, this.pref || {}, pref || {}, {
+        defaultCityId: (pref && pref.defaultCityId) || cityId,
+        cityName: (pref && pref.cityName) || name
+      })
+      this.occasion = this.pref.defaultOccasion || this.occasion || '日常'
+      this.setData({ sheet: '', cityOptions: [], cityKeyword: '', citySearching: false })
+      return this.fetchAndGenerate(this.pref.defaultCityId, this.occasion)
+    }).catch(err => say(fmt.errorText(err)))
   },
 
   confirmAndSet(rec, extra) {
@@ -185,6 +320,8 @@ Page({
       scene: this.occasion || '日常',
       rules: this.rules || [],
       noCity: !!this.noCity,
+      locating: !!this.locating,
+      locateFailed: !!this.locateFailed,
       weatherMissing: !!this.weatherMissing && !rec,
       active: !!rec,
       items,
@@ -259,7 +396,7 @@ Page({
   },
 
   sceneTap(e) {
-    if (this.data.noCity) return this.openProfile()
+    if (this.data.noCity) return this.openCityPicker()
     if (this.data.weatherMissing) return this.openWeather()
     const scene = e.currentTarget.dataset.scene
     if (scene === this.occasion && this.data.active) return
@@ -293,14 +430,14 @@ Page({
   },
 
   retry() {
-    if (this.data.noCity) return this.openProfile()
+    if (this.data.noCity) return this.openCityPicker()
     if (this.data.emptyReason === 'WARDROBE_INCOMPLETE') return this.openClothing()
     if (this.data.emptyReason === 'ALL_COMBINATIONS_REJECTED') return this.manage()
     if (this.data.emptyReason === 'NO_MATCHING_ITEMS') return this.openWeather()
     if (this.data.empty) return this.openClothing()
     if (this.data.weatherMissing) return this.openWeather()
     const cityId = this.pref && this.pref.defaultCityId
-    if (!cityId) return this.openProfile()
+    if (!cityId) return this.openCityPicker()
     this.occasion = this.occasion || '日常'
     this.fetchAndGenerate(cityId, this.occasion)
   },
@@ -447,7 +584,7 @@ Page({
   },
 
   openWeather() {
-    if (this.data.noCity) return this.openProfile()
+    if (this.data.noCity) return this.openCityPicker()
     const w = this.w || {}
     const prefCity = this.pref && this.pref.defaultCityId
     const cityId = w.city ? (CITIES.find(c => c.name === w.city) || {}).cityId : prefCity

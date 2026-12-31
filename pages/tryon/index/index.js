@@ -159,7 +159,7 @@ Page({
     }
     const choice = this.choice || { items: [] }
     if (!choice.items || !choice.items.length) {
-      return this.ask('还没有选择单品', '请先更换单品，从上装、下装中选择要试穿的衣物。', '去选择', 'change', '取消')
+      return this.ask('还没有选择单品', '请先更换单品，选择连体装，或上装（或外套）搭配裤装/裙装。', '去选择', 'change', '取消')
     }
     this.ask('确认本次试穿', '正式服务需要将人体照和所选衣物图交给虚拟试穿服务生成效果图。同意后将上传照片并开始生成。', '同意并试穿', 'submit', '取消')
   },

@@ -39,3 +39,24 @@
 .save { margin-top: 32rpx; }
 .save.off { background: #D7DED9; color: #FFFFFF; }
 .tip { text-align: center; margin-top: 16rpx; }
+
+.batch-head { margin-bottom: 24rpx; }
+.batch-head .body { line-height: 1.7; margin-top: 12rpx; }
+.batch-empty { color: #176B4C; background: #E7F4EE; border-radius: 16rpx; padding: 16rpx 20rpx; margin-top: 16rpx; line-height: 1.6; }
+.batch-pick { margin-top: 20rpx; }
+.batch-pick.off { background: #D7DED9; color: #FFFFFF; }
+.saved-tip { color: #1E8E63; margin-top: 16rpx; }
+
+.entry { margin-bottom: 24rpx; }
+.entry-head { align-items: flex-start; }
+.entry-thumb { width: 140rpx; height: 140rpx; border-radius: 20rpx; background: #FFFFFF; margin-right: 20rpx; flex-shrink: 0; }
+.entry-status { color: #7C877F; }
+.entry-status.saved { color: #1E8E63; }
+.entry-status.uploadFailed { color: #B4402F; }
+.entry-status.unrecognized { color: #8A5B18; }
+.entry-err { color: #B4402F; margin-top: 8rpx; line-height: 1.5; }
+.entry-form { margin-top: 16rpx; }
+.entry-actions { margin-top: 16rpx; }
+.entry-actions .btn { margin-left: 12rpx; }
+.entry-actions .btn:first-child { margin-left: 0; }
+.btn.off { background: #D7DED9; color: #FFFFFF; }

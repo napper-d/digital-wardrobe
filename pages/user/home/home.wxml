@@ -13,7 +13,7 @@
 
   <view class="section">
     <text class="title">今日搭配</text>
-    <text class="more" bindtap="openProfile" wx:if="{{noCity}}">去「我的」设置城市 ›</text>
+    <text class="more" bindtap="openRecommend" wx:if="{{noCity}}">去获取推荐 ›</text>
     <text class="more" bindtap="openRecommend" wx:else>{{cityName}} · {{occasion || '选择城市'}} ›</text>
   </view>
 
@@ -35,11 +35,10 @@
   </view>
 
   <view class="card empty" wx:elif="{{!loading}}">
-    <view class="muted small">{{noCity ? '还没有设置常用城市，请先到「我的」设置城市，再获取今日推荐。' : (emptyWardrobe ? '衣橱还是空的，先录入几件衣物，再获取今日推荐。' : '今天还没有推荐搭配。')}}</view>
+    <view class="muted small">{{noCity ? '还没有设置常用城市，到推荐页获取今日推荐时可使用当前位置或手动选择城市。' : (emptyWardrobe ? '衣橱还是空的，先录入几件衣物，再获取今日推荐。' : '今天还没有推荐搭配。')}}</view>
     <view class="actions">
       <view class="btn btn-ghost" bindtap="openClothing" wx:if="{{emptyWardrobe && !noCity}}">录入衣物</view>
-      <view class="btn btn-primary" bindtap="openProfile" wx:if="{{noCity}}">去「我的」设置</view>
-      <view class="btn btn-primary" bindtap="openRecommend" wx:else>去获取推荐</view>
+      <view class="btn btn-primary" bindtap="openRecommend">去获取推荐</view>
     </view>
   </view>
 </view>
