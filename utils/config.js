@@ -7,7 +7,7 @@ module.exports = {
   baseUrl: 'http://127.0.0.1:8080',
   // 云托管环境 ID 与服务名；cloud 模式下必填 cloudEnv
   cloudEnv: '',
-  cloudService: 'digital-wardrobe-server',
+  cloudService: 'wardrobe-server',
   // 云托管公网访问域名（用于 wx.uploadFile 上传照片）；默认公网域名仅适合开发/测试，真机/生产需备案自定义域名
   publicBaseUrl: '',
   requestTimeout: 30000,
